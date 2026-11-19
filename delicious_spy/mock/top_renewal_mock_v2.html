@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | TOP リニューアル案 v2（モック）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   DELICIOUS×SPY TOP リニューアル モック v2
+   方向性：写真主役 × 余白 × 青 1色 + アクセント 1色
+   ※ 本番コードとは無関係の検証用ファイルです
+   ===================================================== */
+:root{
+  --navy:#0a1733;
+  --blue:#1f6bff;
+  --sky:#dce9ff;
+  --paper:#f6f8fc;
+  --white:#fff;
+  --accent:#ff5a7a;     /* 予約ボタンなど「押してほしい所」だけ */
+  --line:rgba(10,23,51,.14);
+  --font-e:'Barlow Condensed','Helvetica Neue',Arial,sans-serif;
+  --font-j:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Hiragino Sans',Meiryo,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-j);font-weight:500;color:var(--navy);background:var(--white);line-height:1.8;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.sec{padding:110px 0}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* 見出し */
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:48px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sec-head h2{font-family:var(--font-e);font-weight:800;font-style:italic;font-size:clamp(2.6rem,7vw,4.4rem);line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.sec-head span{font-size:.85rem;font-weight:700;letter-spacing:.12em;opacity:.65}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:900;letter-spacing:.06em;font-size:1rem;padding:17px 34px;border-radius:2px;border:1px solid var(--navy);transition:.25s;background:var(--navy);color:#fff}
+.btn::after{content:"→";transition:transform .25s}
+.btn:hover::after{transform:translateX(5px)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.accent:hover{background:#e8456a;border-color:#e8456a}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.ghost:hover{background:#fff;color:var(--navy)}
+.btn.lg{padding:20px 44px;font-size:1.08rem}
+.link{font-weight:900;letter-spacing:.08em;font-size:.88rem;border-bottom:1px solid currentColor;padding-bottom:2px}
+
+/* ---------- ヘッダー ---------- */
+header.site{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;color:#fff;transition:.35s}
+header.site.solid{background:rgba(10,23,51,.92);backdrop-filter:blur(10px);padding:12px 28px}
+.logo{font-family:var(--font-e);font-weight:800;font-style:italic;font-size:1.5rem;letter-spacing:.04em}
+nav.pc{display:flex;gap:30px;align-items:center}
+nav.pc a{font-family:var(--font-e);font-weight:600;font-size:1.05rem;letter-spacing:.14em;opacity:.9;position:relative}
+nav.pc a:not(.cta)::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:#fff;transition:.25s}
+nav.pc a:hover::after{width:100%}
+nav.pc a.cta{background:var(--accent);padding:6px 20px;border-radius:2px;font-weight:800}
+.burger{display:none;background:none;border:0;width:40px;height:40px;position:relative}
+.burger i{position:absolute;left:8px;right:8px;height:2px;background:#fff;transition:.3s}
+.burger i:nth-child(1){top:14px}.burger i:nth-child(2){top:24px}
+.burger.x i:nth-child(1){top:19px;transform:rotate(30deg)}.burger.x i:nth-child(2){top:19px;transform:rotate(-30deg)}
+.drawer{position:fixed;inset:0;z-index:45;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 36px;opacity:0;pointer-events:none;transition:.35s}
+.drawer.open{opacity:1;pointer-events:auto}
+.drawer a{font-family:var(--font-e);font-weight:800;font-style:italic;font-size:2.6rem;letter-spacing:.03em;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+@media(max-width:820px){nav.pc{display:none}.burger{display:block}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;background:var(--navy)}
+/* 顔が近い写真なので、写真は上部に置き、下端を紺へフェード。文字は顔の下に重ねる */
+.hero .photo{position:absolute;inset:0 0 auto 0;height:68%;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
+.hero .photo img{width:100%;height:100%;object-fit:cover;object-position:center 18%;transform-origin:center top;transform:scale(1.02);animation:kenburns 24s ease-in-out infinite alternate}
+@keyframes kenburns{to{transform:scale(1.05)}}
+/* 時間帯カラーグレーディング */
+.hero .grade{position:absolute;inset:0;transition:background 1.4s;background:var(--g)}
+.hero[data-time="morning"]{--g:linear-gradient(180deg,rgba(255,196,140,.55) 0%,rgba(10,23,51,.15) 45%,rgba(10,23,51,.88) 100%)}
+.hero[data-time="day"]{--g:linear-gradient(180deg,rgba(31,107,255,.62) 0%,rgba(10,23,51,.15) 45%,rgba(10,23,51,.88) 100%)}
+.hero[data-time="sunset"]{--g:linear-gradient(180deg,rgba(255,106,120,.62) 0%,rgba(255,170,90,.18) 42%,rgba(10,23,51,.9) 100%)}
+.hero[data-time="night"]{--g:linear-gradient(180deg,rgba(14,18,70,.8) 0%,rgba(40,30,110,.35) 45%,rgba(5,10,28,.94) 100%)}
+.hero-body{position:relative;z-index:2;padding-bottom:30px}
+.eyebrow{display:flex;align-items:center;gap:14px;font-size:.88rem;letter-spacing:.14em;font-weight:700;margin-bottom:18px}
+.eyebrow::before{content:"";width:44px;height:1px;background:#fff}
+.hero h1{font-weight:900;line-height:1.08;font-size:clamp(3rem,9vw,6.6rem);letter-spacing:.02em}
+.hero h1 .dot{color:var(--accent)}
+@media(min-width:821px){
+  .hero h1{font-size:clamp(3.4rem,6.4vw,5.6rem)}
+  .hero h1 br{display:none}          /* PCは1行にして文字を顔の下へ */
+  .hero .photo{height:64%}
+  .hero .photo img{object-position:center 8%}
+}
+.hero h1 small{display:block;font-family:var(--font-e);font-style:italic;font-weight:800;font-size:clamp(1rem,2.4vw,1.6rem);letter-spacing:.3em;margin-top:18px;opacity:.9}
+.hero .lead{margin:22px 0 32px;max-width:560px;font-size:1rem;opacity:.92}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero-cta .meta{font-size:.85rem;letter-spacing:.06em;opacity:.9;border-left:1px solid rgba(255,255,255,.5);padding-left:14px;line-height:1.5}
+.hero-cta .meta b{font-family:var(--font-e);font-size:1.5rem;font-weight:800;letter-spacing:.04em;display:block}
+
+/* 五線譜ギミック */
+.staff-zone{position:relative;z-index:3;margin-top:34px}
+.staff-hint{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;letter-spacing:.14em;padding:0 24px;max-width:1120px;margin:0 auto 4px;opacity:.85}
+.staff{position:relative;height:96px;max-width:1120px;margin:0 auto}
+.staff .line{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.55)}
+.staff .clef{position:absolute;left:0;top:-4px;font-size:3.6rem;line-height:1;color:#fff;opacity:.85;font-family:serif}
+.note{position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:0;padding:0;transition:transform .2s,background .2s}
+.note::before{content:"";position:absolute;inset:-14px}  /* タップ領域を広げる */
+.note::after{content:"";position:absolute;right:0;bottom:8px;width:1.5px;height:34px;background:#fff}
+.note:hover{background:var(--accent);transform:scale(1.25)}
+.note.hit{animation:ring .7s}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+.scroll{position:absolute;right:28px;bottom:26px;z-index:3;writing-mode:vertical-rl;font-family:var(--font-e);letter-spacing:.3em;font-size:.85rem;display:flex;align-items:center;gap:12px}
+.scroll::after{content:"";width:1px;height:48px;background:#fff;animation:sc 2s infinite}
+@keyframes sc{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:820px){.scroll{display:none}}
+
+/* ---------- NEXT LIVE ---------- */
+.next{background:var(--paper)}
+.cd-line{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-bottom:34px}
+.cd-line .lbl{font-size:.85rem;font-weight:700;letter-spacing:.12em;opacity:.7}
+.cd-line .num{font-family:var(--font-e);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:.02em}
+.cd-line .num small{font-size:.95rem;margin:0 14px 0 4px;opacity:.6;letter-spacing:.1em}
+.ticket{display:grid;grid-template-columns:5fr 6fr;background:#fff;box-shadow:0 30px 60px -28px rgba(10,23,51,.3)}
+.ticket .flyer{background:var(--navy)}
+.ticket .flyer img{width:100%;height:100%;object-fit:cover}
+.ticket .info{padding:48px 48px 44px}
+.tag{display:inline-block;font-size:.75rem;font-weight:900;letter-spacing:.2em;color:var(--accent);border:1px solid var(--accent);padding:1px 12px}
+.ticket h3{font-family:var(--font-e);font-weight:800;font-style:italic;font-size:clamp(2.4rem,5vw,3.6rem);line-height:1;margin:16px 0 8px;letter-spacing:.01em}
+.ticket .sub{font-size:.88rem;opacity:.75;line-height:1.7}
+.date-row{display:flex;align-items:flex-end;gap:20px;margin:28px 0 22px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.date-row .d{font-family:var(--font-e);font-weight:800;font-size:4.2rem;line-height:.9;color:var(--blue);letter-spacing:.01em}
+.date-row .w{font-size:.9rem;font-weight:700;line-height:1.7}
+.date-row .w span{display:block;font-weight:500;opacity:.7}
+.price-list{width:100%;border-collapse:collapse;margin-bottom:8px}
+.price-list td{padding:9px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.price-list td:last-child{text-align:right;font-family:var(--font-e);font-weight:800;font-size:1.5rem;letter-spacing:.02em}
+.price-list em{font-style:normal;font-size:.72rem;font-weight:900;color:var(--blue);border:1px solid var(--blue);padding:0 7px;margin-left:8px}
+.fine{font-size:.78rem;opacity:.65;margin:10px 0 26px}
+.reserve{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+
+/* 予約3ステップ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:72px;border-top:1px solid var(--navy)}
+.step{padding:26px 28px 6px 0}
+.step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.step .n{font-family:var(--font-e);font-weight:800;font-style:italic;font-size:2.8rem;line-height:1;color:var(--blue)}
+.step h4{font-weight:900;margin:8px 0 4px}
+.step p{font-size:.86rem;opacity:.72}
+/* FAQ */
+.faq{margin-top:60px;max-width:760px}
+.faq h4{font-size:.85rem;letter-spacing:.14em;margin-bottom:10px;font-weight:900}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;font-weight:700;padding:16px 4px;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--font-e);font-size:1.5rem;line-height:1;transition:.25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 4px 18px;font-size:.9rem;opacity:.8}
+
+/* ---------- MEMBERS ---------- */
+.members{background:var(--navy);color:#fff}
+.members .sec-head{border-color:rgba(255,255,255,.2)}
+.member-note{font-size:.85rem;opacity:.7;margin:-26px 0 34px;letter-spacing:.06em}
+.member-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mcard{position:relative}
+.gal{position:relative;aspect-ratio:3/4.3;overflow:hidden;background:#16254a;cursor:pointer;user-select:none;touch-action:pan-y}
+.gal img,.gal .ph3{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .6s,transform 1.2s}
+.gal .on{opacity:1;transform:scale(1)}
+.gal .ph3{display:grid;place-items:center;text-align:center;font-family:var(--font-e);font-weight:800;font-style:italic;font-size:1.3rem;letter-spacing:.14em;color:rgba(255,255,255,.55);background:linear-gradient(160deg,#1c2f5e,#0e1b3d)}
+.gal .ph3 small{display:block;font-family:var(--font-j);font-style:normal;font-weight:500;font-size:.72rem;letter-spacing:.1em;margin-top:6px}
+.gal::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(10,23,51,.92),transparent);pointer-events:none;z-index:2}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:5px;z-index:4}
+.bars i{flex:1;height:2px;background:rgba(255,255,255,.35);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.bars i.done::after,.bars i.on::after{transform:scaleX(1)}
+.gal .cap{position:absolute;left:16px;right:16px;bottom:16px;z-index:4;pointer-events:none}
+.gal .part{font-family:var(--font-e);font-weight:800;font-style:italic;letter-spacing:.2em;font-size:.9rem;color:var(--mc)}
+.gal .nm{font-weight:900;font-size:1.3rem;line-height:1.3}
+.gal .en{font-family:var(--font-e);font-weight:600;letter-spacing:.2em;font-size:.82rem;opacity:.75}
+.gal .hint{position:absolute;right:10px;bottom:16px;z-index:4;font-size:.68rem;letter-spacing:.14em;opacity:.8;font-family:var(--font-e);font-weight:600;pointer-events:none}
+.mcard .more{display:flex;justify-content:space-between;margin-top:10px;font-size:.78rem;font-weight:700;letter-spacing:.14em;opacity:.8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.2)}
+.mcard .more:hover{opacity:1;color:var(--mc)}
+
+/* ---------- 今日の一言（ギミック） ---------- */
+.mission{background:var(--blue);color:#fff;text-align:center;padding:110px 0}
+.mission .label{font-family:var(--font-e);font-weight:600;letter-spacing:.4em;font-size:.95rem;opacity:.85}
+.mission .out{min-height:6.6em;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(1.5rem,3.8vw,2.5rem);line-height:1.6;margin:22px auto 20px;max-width:760px;transition:opacity .3s}
+.mission .out.fade{opacity:0}
+.mission .oshi{font-size:.85rem;letter-spacing:.1em;opacity:0;transition:.5s;margin-bottom:26px}
+.mission .oshi.show{opacity:.95}
+.mission .oshi b{border-bottom:1px solid #fff;padding-bottom:1px;margin-left:4px}
+
+/* ---------- SCHEDULE ---------- */
+.tabs{display:flex;gap:30px;margin:-14px 0 20px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;font-family:var(--font-e);font-weight:800;font-style:italic;font-size:1.5rem;letter-spacing:.06em;padding:2px 0;opacity:.4;transition:.25s}
+.tab.on{opacity:1;border-color:var(--accent)}
+.rows{border-top:1px solid var(--navy)}
+.row{display:grid;grid-template-columns:200px 1fr auto;gap:28px;align-items:center;padding:20px 8px;border-bottom:1px solid var(--line);transition:.25s;position:relative}
+.row:hover{background:var(--paper);padding-left:20px}
+.row .th{display:none}
+.row .dt{font-family:var(--font-e);font-weight:800;font-size:2.1rem;line-height:1;letter-spacing:.02em}
+.row .dt small{display:block;font-size:.8rem;font-weight:600;letter-spacing:.2em;color:var(--blue);margin-top:4px}
+.row h4{font-weight:900;font-size:1.1rem;line-height:1.5}
+.row .vn{font-size:.85rem;opacity:.7}
+.row .go{font-family:var(--font-e);font-weight:800;letter-spacing:.14em;font-size:.95rem;color:var(--accent)}
+.row .done{font-family:var(--font-e);font-weight:600;letter-spacing:.2em;font-size:.85rem;opacity:.5}
+.full{display:inline-block;margin-left:10px;font-size:.7rem;font-weight:900;letter-spacing:.2em;color:#fff;background:var(--navy);padding:0 10px}
+.hide{display:none!important}
+.more-wrap{margin-top:36px;text-align:right}
+
+/* ---------- SNS / FOOTER ---------- */
+.sns{background:var(--paper)}
+.sns-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--navy)}
+.sns-row a{padding:26px 8px 22px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);font-family:var(--font-e);font-weight:800;font-style:italic;font-size:1.7rem;letter-spacing:.04em;transition:.25s}
+.sns-row a+a{border-left:1px solid var(--line);padding-left:22px}
+.sns-row a span{font-size:.9rem;font-style:normal}
+.sns-row a:hover{background:var(--navy);color:#fff}
+footer{background:var(--navy);color:#fff;padding:60px 0 120px}
+footer .logo{font-size:2.4rem}
+footer p{font-size:.75rem;opacity:.55;margin-top:14px;letter-spacing:.06em}
+
+/* 確認用 */
+.mockbar{position:fixed;right:12px;top:72px;z-index:60;background:rgba(255,255,255,.95);color:var(--navy);padding:8px 10px;font-size:.68rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.mockbar div{display:flex;gap:4px;margin-top:4px}
+.mockbar button{border:1px solid var(--navy);background:#fff;font-size:.68rem;padding:1px 8px}
+.mockbar button.on{background:var(--navy);color:#fff}
+
+/* スクショ用：確認用の箱を隠す（URL末尾に ?clean ／ Hキーで切替） */
+html.clean .mockbar{display:none!important}
+
+/* 固定予約バー（スマホ） */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--navy);color:#fff;padding:10px 16px;display:none;align-items:center;gap:14px;transform:translateY(110%);transition:.4s}
+.sticky.show{transform:none}
+.sticky .t{flex:1;font-size:.78rem;line-height:1.4}
+.sticky .t b{font-family:var(--font-e);font-size:1.2rem;letter-spacing:.04em;display:block}
+.sticky .btn{padding:11px 20px;font-size:.9rem}
+
+/* ---------- レスポンシブ ---------- */
+@media(max-width:960px){.member-grid{grid-template-columns:repeat(2,1fr)}.ticket{grid-template-columns:1fr}.ticket .flyer img{max-height:560px}.ticket .info{padding:32px 24px}}
+@media(max-width:760px){
+  .sec{padding:76px 0}
+  .wrap{padding:0 20px}
+  .steps{grid-template-columns:1fr}
+  .step,.step+.step{padding:20px 0;border-left:0;border-bottom:1px solid var(--line)}
+  .row{grid-template-columns:1fr auto;gap:6px 14px}
+  .row .dt{grid-column:1/-1;font-size:1.8rem}
+  .sns-row{grid-template-columns:1fr 1fr}
+  .sns-row a:nth-child(3){border-left:0;padding-left:8px}
+  .sticky{display:flex}
+  .mockbar{top:auto;bottom:74px;right:8px}
+  .hero-cta .meta{display:none}
+  .hero{min-height:100svh}
+  .hero .photo{height:48%}                       /* 低くして、左右のトリミングを減らす */
+  .hero .photo img{object-position:38% 10%}       /* 左のHIROさんの顔が切れないよう少し左寄せ */
+  .hero .lead{font-size:.92rem;margin:16px 0 24px}
+  .staff{height:84px}
+  header.site{padding:12px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="site" id="hdr">
+  <a href="#top" class="logo">DELICIOUS×SPY</a>
+  <nav class="pc">
+    <a href="#next">LIVE</a><a href="#members">MEMBER</a><a href="#schedule">SCHEDULE</a><a href="#sns">SNS</a>
+    <a href="#next" class="cta">TICKET</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="メニュー"><i></i><i></i></button>
+</header>
+<div class="drawer" id="drawer">
+  <a href="#next">LIVE / TICKET</a><a href="#members">MEMBER</a><a href="#schedule">SCHEDULE</a><a href="#sns">SNS</a>
+</div>
+
+<div class="mockbar">MOCK v2 ／ 空の色（確認用）
+  <div id="timesw"><button data-t="auto" class="on">いま</button><button data-t="morning">朝</button><button data-t="day">昼</button><button data-t="sunset">夕</button><button data-t="night">夜</button></div>
+</div>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero" data-time="day">
+  <div class="photo"><img src="https://delicious-spy.com/wp-content/uploads/2026/04/20260405_AKASAKA.jpeg" alt="DELICIOUS×SPY" onerror="this.remove()"></div>
+  <div class="grade"></div>
+  <div class="scroll">SCROLL</div>
+
+  <div class="wrap hero-body">
+    <div class="eyebrow" id="greet">DELICIOUS×SPY OFFICIAL SITE</div>
+    <h1>いまだ、<br>青春<span class="dot">。</span>
+      <small>AGE IS JUST A NUMBER.</small>
+    </h1>
+    <p class="lead">等身大の青春を全力で奏でるロックバンド。<br>年齢なんてただの数字。誰でも「いまだ、青春」。</p>
+    <div class="hero-cta">
+      <a href="#next" class="btn accent lg">ライブを予約する</a>
+      <div class="meta">NEXT LIVE<b>2026.12.12 SAT</b>navey floor AKASAKA</div>
+    </div>
+  </div>
+
+  <!-- ギミック：電線のような五線譜。音符をタップすると鳴る -->
+  <div class="staff-zone">
+    <div class="staff-hint"><span>TAP THE NOTES — 音符をタップ</span><span></span></div>
+    <div class="staff" id="staff"><span class="clef">𝄞</span></div>
+  </div>
+</section>
+
+<!-- ============ NEXT LIVE ============ -->
+<section class="sec next" id="next">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Next Live</h2><span>次のライブ</span></div>
+
+    <div class="cd-line reveal">
+      <span class="lbl" id="cdLabel">開演まで</span>
+      <span class="num"><span id="cdD">--</span><small>DAYS</small><span id="cdH">--</span><small>HRS</small><span id="cdM">--</span><small>MIN</small><span id="cdS">--</span><small>SEC</small></span>
+    </div>
+
+    <article class="ticket reveal">
+      <div class="flyer"><img src="https://delicious-spy.com/wp-content/uploads/2026/10/12.12%E7%94%9F%E8%AA%95%E3%83%95%E3%83%A9%E3%82%A4%E3%83%A4%E3%83%BC-scaled.png" alt="FIFTEEN OVER TEN フライヤー" onerror="this.parentNode.style.minHeight='300px'"></div>
+      <div class="info">
+        <span class="tag">TICKET ON SALE</span>
+        <h3>FIFTEEN OVER TEN</h3>
+        <p class="sub">KAGURA 15th Birthday &amp; 10th Anniversary Live<br>DELICIOUS×SPY presents</p>
+        <div class="date-row">
+          <div class="d">12.12</div>
+          <div class="w">2026年12月12日(土)<span>@navey floor AKASAKA</span><span>OPEN 16:45 / START 17:15</span></div>
+        </div>
+        <table class="price-list">
+          <tr><td>前売</td><td>¥3,500</td></tr>
+          <tr><td>当日</td><td>¥4,000</td></tr>
+          <tr><td>高校生以下<em>学割</em></td><td>¥2,000</td></tr>
+        </table>
+        <p class="fine">※ 別途ドリンク代 +1D ¥700 ／ 高校生以下は学生証提示</p>
+        <div class="reserve">
+          <a class="btn accent lg" href="https://forms.gle/2fsgobsVGWfqhfrN8" target="_blank" rel="noopener">チケット予約</a>
+          <a class="link" href="#schedule">他のライブを見る</a>
+        </div>
+      </div>
+    </article>
+
+    <div class="steps">
+      <div class="step reveal"><div class="n">01</div><h4>予約フォームを開く</h4><p>「チケット予約」ボタンからフォームへ。スマホでOK。</p></div>
+      <div class="step reveal"><div class="n">02</div><h4>名前と人数を入力</h4><p>入力は1分ほど。（※文言は仮）</p></div>
+      <div class="step reveal"><div class="n">03</div><h4>当日、会場へ</h4><p>受付で名前を伝えて、ドリンク代をお支払い。</p></div>
+    </div>
+
+    <div class="faq reveal">
+      <h4>FIRST TIME?　はじめての方へ（※回答文は仮）</h4>
+      <details><summary>ひとりで行っても大丈夫？</summary><p>ひとり参戦のお客さんも多いです。気軽にお越しください。</p></details>
+      <details><summary>何を持っていけばいい？</summary><p>予約したお名前とドリンク代(¥700)、スマホがあれば十分です。</p></details>
+      <details><summary>ノリ方がわからない…</summary><p>手拍子でも、じっと聴くだけでも。好きな楽しみ方でどうぞ。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMBERS ============ -->
+<section class="sec members" id="members">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Member</h2><span>メンバー</span></div>
+    <p class="member-note reveal">写真をタップ（左右）で、3枚ずつ見られます。</p>
+    <div class="member-grid" id="memberGrid"></div>
+  </div>
+</section>
+
+<!-- ============ 今日の一言 ============ -->
+<section class="mission">
+  <div class="wrap reveal">
+    <div class="label">TODAY'S MISSION</div>
+    <div class="out" id="missionOut">美食諜報員から、今日のミッションを。</div>
+    <p class="oshi" id="oshi">今日のあなたに近いメンバー<b id="oshiName"></b></p>
+    <button class="btn ghost" id="missionBtn">ミッションを受け取る</button>
+  </div>
+</section>
+
+<!-- ============ SCHEDULE ============ -->
+<section class="sec" id="schedule">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Schedule</h2><span>ライブ情報</span></div>
+    <div class="tabs reveal">
+      <button class="tab on" data-tab="up">Upcoming</button>
+      <button class="tab" data-tab="past">Archive</button>
+    </div>
+
+    <div class="rows reveal" id="rowsUp">
+      <a class="row" href="#next"><div class="dt">2026.12.12<small>SAT</small></div><div><h4>FIFTEEN OVER TEN</h4><div class="vn">navey floor AKASAKA</div></div><div class="go">TICKET →</div></a>
+      <a class="row" href="#"><div class="dt">2027.03.13<small>SAT</small></div><div><h4>2nd ANNIVERSARY Fan Meeting</h4><div class="vn">西川口Galaxy ／ 詳細は続報をお待ちください</div></div><div class="go">INFO →</div></a>
+    </div>
+
+    <div class="rows hide" id="rowsPast">
+      <a class="row" href="#"><div class="dt">2026.11.15<small>SUN</small></div><div><h4>Synesthesia Canvas Vol.1 KASHIWA THUMBUP PRE</h4><div class="vn">柏ThumbUp</div></div><div class="done">COMPLETE</div></a>
+      <a class="row" href="#"><div class="dt">2026.10.25<small>SUN</small></div><div><h4>RESPECT 89-19 Vol.1<span class="full">満員御礼</span></h4><div class="vn">navey floor AKASAKA</div></div><div class="done">COMPLETE</div></a>
+    </div>
+    <div class="more-wrap"><a class="link" href="#">ライブ情報をすべて見る →</a></div>
+  </div>
+</section>
+
+<!-- ============ SNS ============ -->
+<section class="sec sns" id="sns">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Follow</h2><span>ライブ前に予習しよう</span></div>
+    <div class="sns-row reveal">
+      <a href="https://www.youtube.com/@DELICIOUS-SPY" target="_blank" rel="noopener">YouTube<span>↗</span></a>
+      <a href="https://x.com/DeliciousSPY49" target="_blank" rel="noopener">X<span>↗</span></a>
+      <a href="https://www.instagram.com/delicious_spy2025/" target="_blank" rel="noopener">Instagram<span>↗</span></a>
+      <a href="https://giggs.eggs.mu/artist/5a631a2fd07a11f080340a" target="_blank" rel="noopener">eggs<span>↗</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">DELICIOUS×SPY</div>
+    <p>© DELICIOUS×SPY / ART of SOUND entertainment.JAPAN　※リニューアル案のモックです</p>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky">
+  <div class="t"><b>2026.12.12 SAT</b>AKASAKA ／ 前売 ¥3,500</div>
+  <a class="btn accent" href="https://forms.gle/2fsgobsVGWfqhfrN8" target="_blank" rel="noopener">予約</a>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+  /* スクショ用：?clean で確認用の箱を非表示。Hキーでも切替 */
+  if(/[?&]clean/.test(location.search))document.documentElement.classList.add('clean');
+  addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA/.test(e.target.tagName))document.documentElement.classList.toggle('clean')});
+
+  /* ヘッダー */
+  const hdr=$('#hdr');
+  addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>60),{passive:true});
+  $('#burger').onclick=function(){this.classList.toggle('x');$('#drawer').classList.toggle('open')};
+  $$('#drawer a').forEach(a=>a.onclick=()=>{$('#burger').classList.remove('x');$('#drawer').classList.remove('open')});
+
+  /* ギミック1：時間帯でヒーローの色味が変わる */
+  const hero=$('#hero');
+  const greets={morning:'GOOD MORNING — 朝の光のなかで',day:'HELLO — 青空みたいな毎日を',sunset:'AFTER SCHOOL — 放課後みたいな夕方に',night:'GOOD NIGHT — 夜更かししたい夜に'};
+  const timeOf=h=>h>=5&&h<10?'morning':h>=10&&h<16?'day':h>=16&&h<19?'sunset':'night';
+  function setTime(t){if(t==='auto')t=timeOf(new Date().getHours());hero.dataset.time=t;$('#greet').textContent=greets[t]}
+  setTime('auto');
+  $$('#timesw button').forEach(b=>b.onclick=()=>{$$('#timesw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');setTime(b.dataset.t)});
+
+  /* ギミック2：五線譜の音符（WebAudio） */
+  const staff=$('#staff');
+  for(let i=0;i<5;i++){const l=document.createElement('div');l.className='line';l.style.top=(14+i*18)+'%';staff.appendChild(l)}
+  const notes=[{x:15,y:86,f:261.6},{x:25,y:68,f:329.6},{x:35,y:50,f:392.0},{x:45,y:68,f:329.6},{x:55,y:32,f:523.3},{x:65,y:50,f:392.0},{x:75,y:32,f:440.0},{x:85,y:14,f:587.3}];
+  let ctx;
+  function tone(f){
+    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.2,ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1.1);
+      o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.2)}catch(e){}
+  }
+  notes.forEach((n,i)=>{
+    const b=document.createElement('button');b.className='note';b.setAttribute('aria-label','音符'+(i+1));
+    b.style.left=n.x+'%';b.style.top=n.y+'%';
+    b.onclick=()=>{tone(n.f);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
+    staff.appendChild(b);
+  });
+
+  /* カウントダウン */
+  const target=new Date('2026-12-12T17:15:00+09:00'),pad=n=>String(n).padStart(2,'0');
+  function tick(){
+    let d=target-new Date();
+    if(d<=0){$('#cdLabel').textContent='LIVE DAY';['D','H','M','S'].forEach(k=>$('#cd'+k).textContent='00');return}
+    const days=Math.floor(d/864e5);d%=864e5;const h=Math.floor(d/36e5);d%=36e5;
+    $('#cdLabel').textContent='開演まで';
+    $('#cdD').textContent=pad(days);$('#cdH').textContent=pad(h);$('#cdM').textContent=pad(Math.floor(d/6e4));$('#cdS').textContent=pad(Math.floor(d%6e4/1e3));
+  }
+  tick();setInterval(tick,1000);
+
+  /* メンバー（3枚ギャラリー：左右タップ／スワイプ） */
+  const members=[
+    {name:'池田 華桜',en:'KAOU IKEDA',part:'VOCAL',color:'#ff8fb0',photos:['https://delicious-spy.com/wp-content/uploads/2025/06/IMG_5812.jpg','https://delicious-spy.com/wp-content/uploads/2025/06/566248715737105016.jpg',null]},
+    {name:'富井 龍介',en:'RYUSUKE TOMII',part:'GUITAR',color:'#ffb36b',photos:['https://delicious-spy.com/wp-content/uploads/2025/06/img_2106-2.jpg','https://delicious-spy.com/wp-content/uploads/2025/06/566241669138874936.jpg',null]},
+    {name:'HIRO',en:'HIRO',part:'BASS',color:'#7fb2ff',photos:['https://delicious-spy.com/wp-content/uploads/2025/06/%E3%81%B2%E3%82%8D%E3%82%86%E3%81%8D.jpg','https://delicious-spy.com/wp-content/uploads/2025/06/566539700844888160.jpg',null]},
+    {name:'HiKaRu',en:'HIKARU',part:'DRUMS',color:'#7fe0b0',photos:['https://delicious-spy.com/wp-content/uploads/2025/08/HiKaRu%E3%82%A2%E3%83%BC%E3%83%86%E3%82%A3%E3%82%B9%E3%83%88%E5%86%99%E7%9C%9FGemRockJam.png','https://delicious-spy.com/wp-content/uploads/2025/06/IMG_3341-1.jpg',null]}
+  ];
+  const grid=$('#memberGrid');
+  members.forEach(m=>{
+    const c=document.createElement('article');c.className='mcard reveal';c.style.setProperty('--mc',m.color);
+    const imgs=m.photos.map((p,i)=>p
+      ?`<img src="${p}" alt="${m.name} ${i+1}" loading="lazy" class="${i?'':'on'}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'PHOTO 0${i+1}<small>準備中</small>'}))">`
+      :`<div class="ph3 ${i?'':'on'}"><span>PHOTO 03<small>COMING SOON（ダミー）</small></span></div>`).join('');
+    c.innerHTML=`<div class="gal">${imgs}
+        <div class="bars"><i class="on"></i><i></i><i></i></div>
+        <div class="cap"><div class="part">${m.part}</div><div class="nm">${m.name}</div><div class="en">${m.en}</div></div>
+        <div class="hint">TAP ▸</div></div>
+      <a class="more" href="#"><span>PROFILE</span><span>→</span></a>`;
+    grid.appendChild(c);
+    const gal=c.querySelector('.gal'),bars=[...c.querySelectorAll('.bars i')];let idx=0,sx=null;
+    const show=n=>{idx=(n+3)%3;[...gal.querySelectorAll('img,.ph3')].forEach((el,i)=>el.classList.toggle('on',i===idx));
+      bars.forEach((b,i)=>{b.classList.toggle('on',i===idx);b.classList.toggle('done',i<idx)});const h=gal.querySelector('.hint');if(h)h.remove()};
+    gal.addEventListener('pointerdown',e=>sx=e.clientX);
+    gal.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
+      if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));
+      else{const r=gal.getBoundingClientRect();show(idx+(e.clientX-r.left<r.width*.35?-1:1))}});
+  });
+
+  /* ギミック3：今日のミッション */
+  const missions=[
+    '帰り道、好きな曲を\n最後まで聴いてみる。','今日会った誰かに、\nひとつだけ「ありがとう」を。','いつもと違う道で\n帰ってみる。','空を3秒だけ、\nちゃんと見上げる。',
+    '最近会えていない友だちに\n「元気？」と送る。','ちょっと美味しいものを\n食べに行く。これは任務。','次のライブの日付を、\n手帳に書き込む。','いまを、青春と呼んでみる。'
+  ];
+  let mi=-1;
+  $('#missionBtn').onclick=()=>{
+    const out=$('#missionOut');out.classList.add('fade');
+    setTimeout(()=>{let n;do{n=Math.floor(Math.random()*missions.length)}while(n===mi);mi=n;
+      out.innerHTML=missions[n].replace('\n','<br>');out.classList.remove('fade');
+      $('#oshiName').textContent=members[Math.floor(Math.random()*4)].name;$('#oshi').classList.add('show');
+      $('#missionBtn').textContent='もう一度'},300);
+  };
+
+  /* タブ */
+  $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    $('#rowsUp').classList.toggle('hide',t.dataset.tab!=='up');$('#rowsPast').classList.toggle('hide',t.dataset.tab!=='past');
+    $$('.rows').forEach(e=>e.classList.add('in'))});
+
+  /* スクロール出現 */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  $$('.reveal').forEach(el=>io.observe(el));
+
+  /* 固定予約バー */
+  const sticky=$('#sticky');
+  const upd=()=>sticky.classList.toggle('show',sticky.dataset.hero==='0'&&sticky.dataset.next!=='1');
+  new IntersectionObserver(es=>{es.forEach(e=>sticky.dataset.hero=e.isIntersecting?'1':'0');upd()}).observe(hero);
+  new IntersectionObserver(es=>{es.forEach(e=>sticky.dataset.next=e.isIntersecting?'1':'0');upd()},{threshold:.3}).observe($('#next'));
+})();
+</script>
+</body>
+</html>

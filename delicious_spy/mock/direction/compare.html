@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY トンマナ5案 比較ビュー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#16181d;color:#eee;min-height:100vh}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:#0e1013;border-bottom:1px solid #333}
+header h1{font-size:15px;font-weight:700}
+header a{color:#9ad;font-size:13px;text-decoration:none}
+.seg{display:flex;border:1px solid #444;border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:#bbb;padding:6px 14px;font-size:13px;cursor:pointer}
+.seg button.on{background:#fff;color:#111;font-weight:700}
+label{font-size:13px;color:#bbb;display:flex;gap:6px;align-items:center}
+.row{display:flex;gap:18px;padding:18px;overflow-x:auto;align-items:flex-start}
+.col{flex:0 0 auto}
+.col h2{font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+.col h2 b{background:#fff;color:#111;border-radius:6px;padding:0 8px}
+.col h2 span{color:#999;font-weight:400}
+.frame{border:6px solid #000;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+iframe{display:block;border:0;width:390px;height:780px}
+body.pc .row{padding:18px 18px 40px}
+body.pc .frame{border-radius:10px}
+body.pc iframe{width:1280px;height:820px;transform-origin:0 0}
+body.pc .col{display:none}body.pc .col.cur{display:block}
+.tabs{display:none}
+body.pc .tabs{display:flex}
+</style>
+</head>
+<body>
+<header>
+  <h1>DELICIOUS×SPY トンマナ5案 比較ビュー</h1>
+  <div class="seg" id="mode"><button class="on" data-m="sp">スマホ幅で5案を並べる</button><button data-m="pc">PC幅で1案ずつ見る</button></div>
+  <div class="seg tabs" id="tabs"><button class="on" data-k="A">A</button><button data-k="B">B</button><button data-k="C">C</button><button data-k="D">D</button><button data-k="E">E</button></div>
+  <label id="syncL"><input type="checkbox" id="sync" checked>スクロール同期</label>
+  <a href="index.html">← 一覧へ</a>
+</header>
+<div class="row" id="row"></div>
+<script>
+const P=[['A','Neo Y2K Chrome','A_neo_y2k_chrome.html'],['B','Live House Flyer','B_live_flyer.html'],['C','Gadget UI','C_gadget_ui.html'],['D','Pop Magazine','D_pop_magazine.html'],['E','Quiet Heisei','E_quiet_heisei.html']];
+const row=document.getElementById('row');
+row.innerHTML=P.map(p=>`<div class="col ${p[0]==='A'?'cur':''}" data-k="${p[0]}"><h2><b>${p[0]}</b>${p[1]}<span>${p[2]}</span></h2><div class="frame"><iframe src="${p[2]}?static&clean" title="${p[1]}"></iframe></div></div>`).join('');
+const frames=[...row.querySelectorAll('iframe')];
+function bind(f){
+  try{
+    const w=f.contentWindow;
+    w.addEventListener('scroll',()=>{
+      if(f._ign||!document.getElementById('sync').checked||document.body.classList.contains('pc'))return;
+      const d=w.document.documentElement,max=d.scrollHeight-w.innerHeight;if(max<=0)return;
+      const r=w.scrollY/max;
+      frames.forEach(o=>{
+        if(o===f)return;const ow=o.contentWindow,od=ow.document.documentElement,om=od.scrollHeight-ow.innerHeight;
+        o._ign=true;ow.scrollTo({top:om*r,behavior:'instant'});clearTimeout(o._t);o._t=setTimeout(()=>o._ign=false,120);
+      });
+    },{passive:true});
+  }catch(e){}
+}
+frames.forEach(f=>f.addEventListener('load',()=>bind(f)));
+document.getElementById('mode').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));
+  document.body.classList.toggle('pc',b.dataset.m==='pc');
+  document.getElementById('syncL').style.display=b.dataset.m==='pc'?'none':'flex';
+  fit();
+});
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.col').forEach(c=>c.classList.toggle('cur',c.dataset.k===b.dataset.k));
+});
+/* PC表示は画面幅に収まるよう縮小 */
+function fit(){
+  const pc=document.body.classList.contains('pc');
+  frames.forEach(f=>{
+    if(!pc){f.style.transform='';f.parentElement.style.width='';f.parentElement.style.height='';return}
+    const s=Math.min(1,(innerWidth-60)/1280);
+    f.style.transform=`scale(${s})`;f.parentElement.style.width=(1280*s+12)+'px';f.parentElement.style.height=(820*s+12)+'px';
+  });
+}
+addEventListener('resize',fit);
+</script>
+</body>
+</html>

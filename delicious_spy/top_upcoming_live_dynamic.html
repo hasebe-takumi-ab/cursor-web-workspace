@@ -21,6 +21,11 @@
             margin-bottom: 0;
             min-height: 200px;
         }
+        /* ライブが1件のみの場合：2件表示時と同じカード幅で中央に配置 */
+        .top-live-preview .live-grid.is-single {
+            grid-template-columns: minmax(0, calc((100% - 35px) / 2));
+            justify-content: center;
+        }
         /* カードのスタイル */
         .top-live-preview .live-card {
             background: #ffffff;
@@ -176,6 +181,27 @@
             40% { content: '..'; }
             60%, 100% { content: '...'; }
         }
+        /* ライブ0件・取得失敗時のメッセージ（ドットアニメなし） */
+        .top-live-preview .empty-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.8;
+        }
+        .top-live-preview .empty-message a {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
         .top-live-preview .view-all-container {
             text-align: center;
         }
@@ -199,6 +225,9 @@
                 grid-template-columns: repeat(2, 1fr);
                 gap: 15px;
             }
+            .top-live-preview .live-grid.is-single {
+                grid-template-columns: minmax(0, calc((100% - 15px) / 2));
+            }
             .top-live-preview .live-card {
                 aspect-ratio: 1 / 1.3;
             }
@@ -221,6 +250,9 @@
         @media (max-width: 480px) {
             .top-live-preview .live-grid {
                 gap: 12px;
+            }
+            .top-live-preview .live-grid.is-single {
+                grid-template-columns: minmax(0, calc((100% - 12px) / 2));
             }
             .top-live-preview .live-info {
                 height: 70px;
@@ -262,11 +294,15 @@
                     const liveCards = Array.from(doc.querySelectorAll('.live-card')).slice(0, 2);
 
                     if (liveCards.length === 0) {
-                        container.innerHTML = '<div class="loading">No upcoming missions found.</div>';
+                        container.classList.remove('is-single');
+                        container.innerHTML = `<div class="empty-message">現在予定されているライブはありません。<br><a href="${livePageUrl}">LIVE情報はこちら</a></div>`;
                         return;
                     }
 
                     container.innerHTML = ''; // ローディング消去
+
+                    // 1件しか取得できなかった場合は、1件だけ中央表示用のクラスを付与
+                    container.classList.toggle('is-single', liveCards.length === 1);
 
                     liveCards.forEach((card, index) => {
                         // データの抽出
@@ -295,7 +331,8 @@
 
                 } catch (error) {
                     console.error('Error fetching live info:', error);
-                    container.innerHTML = '<div class="loading">ライブ情報の取得に失敗しました。直接ページをご確認ください。</div>';
+                    container.classList.remove('is-single');
+                    container.innerHTML = `<div class="empty-message">ライブ情報の取得に失敗しました。<br><a href="${livePageUrl}">LIVE情報はこちら</a></div>`;
                 }
             }
 

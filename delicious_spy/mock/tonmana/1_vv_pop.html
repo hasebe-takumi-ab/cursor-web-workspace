@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | トンマナ案1「ビレバンPOP」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tm-base.css">
+<style>
+/* =====================================================
+   トンマナ案1「ビレバンPOP」
+   黒ボード一面に、蛍光紙の手書きPOPがベタベタ貼られた売り場。
+   「店長イチオシ!!」の熱量で“行ってみたい”を作る。いちばん振り切った案。
+   色：黒ボード #141414 ／ 蛍光イエロー #FFF100 ／ 蛍光ピンク #FF2E93 ／ 蛍光グリーン #39FF6A ／ 蛍光オレンジ #FF8A00
+   書体：Dela Gothic One（見出し）／ Yusei Magic（手書きマーカー）／ Zen Kaku Gothic New（本文）
+   ギミック：画鋲で留めたPOPが揺れる ／ 試聴機POP（曲名タップで音）／ 余白タップで「NEW!」「オススメ」シール
+   ===================================================== */
+:root{
+  --bg:#141414;--fg:#f4f1ea;--c1:#FFF100;--c2:#FF2E93;--c3:#39FF6A;--c4:#FF8A00;--ink:#141414;
+  --f-d:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --f-h:'Yusei Magic','Zen Kaku Gothic New',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --board:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body{background:var(--bg) var(--board);font-weight:700}
+/* 手書きのマーカー線 */
+.mk{background:linear-gradient(transparent 62%,var(--c2) 62% 88%,transparent 88%);padding:0 .1em}
+.tag{font-family:var(--f-h);font-size:1rem;color:var(--ink);background:var(--c3);padding:2px 14px;transform:rotate(-3deg);box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.sec-head h2{font-family:var(--f-h);color:var(--c1);letter-spacing:.02em;transform:rotate(-1.5deg);transform-origin:left}
+.sec-head h2::after{content:"";display:block;width:min(360px,70%);height:14px;margin-top:4px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14'><path d='M3 9 C60 2 120 13 180 6 S280 4 297 8' fill='none' stroke='%23FF2E93' stroke-width='5' stroke-linecap='round'/></svg>") 0 0/100% 100% no-repeat}
+.sec-head p{font-family:var(--f-h);font-size:1.1rem;color:#fff}
+
+/* ヘッダー：黒ボード上部のレール */
+header.site{background:#0b0b0b;border-bottom:3px solid var(--c1);color:#fff}
+.logo b{color:var(--c2)}
+nav.pc a{font-family:var(--f-h);font-size:.98rem}
+nav.pc a:hover{background:var(--c1);color:var(--ink)}
+nav.pc a.cta{background:var(--c2);color:#fff;transform:rotate(-2deg);font-family:var(--f-d)}
+.burger{background:var(--c1);color:var(--ink)}
+.drawer{background:#0b0b0b;border-bottom:3px solid var(--c1)}.drawer a{color:#fff;border-bottom:1px dashed #444}
+
+/* HERO */
+.eyebrow{font-family:var(--f-h);font-size:1.05rem;background:var(--c1);color:var(--ink);padding:2px 14px;transform:rotate(-2deg);box-shadow:4px 4px 0 var(--c2)}
+.title{font-size:clamp(2.8rem,6vw,5.2rem);color:#fff;transform:rotate(-3deg);transform-origin:left bottom;text-shadow:5px 5px 0 var(--c2)}
+.title .x{color:var(--c1);text-shadow:5px 5px 0 var(--c3)}
+.lead{font-family:var(--f-h);font-size:clamp(1.15rem,2.8vw,1.5rem);color:#fff}
+.lead small{font-family:var(--f-b);color:var(--c1);opacity:1}
+/* NEXT LIVE ＝ 値札POP */
+.nl{transform:rotate(-1deg);filter:drop-shadow(6px 7px 0 rgba(0,0,0,.6))}
+.nl-body{background:#fff;color:var(--ink);border:4px solid var(--c1);border-right:0}
+.nl-tag{background:var(--c2);color:#fff;font-family:var(--f-h)}
+.nl-cd{color:var(--c2)}
+.nl-go{background:var(--c1);color:var(--ink);border:4px solid var(--c1);border-left:4px dashed var(--ink)}
+.nl-go:hover{background:var(--c3);transform:rotate(4deg)}
+.hero-links a{font-family:var(--f-h);color:var(--c1);border-bottom:2px solid var(--c1)}
+
+/* POP の山（hero-visual） */
+.pop{position:absolute;color:var(--ink);box-shadow:6px 8px 0 rgba(0,0,0,.55);transform:rotate(var(--r,0deg));transform-origin:50% 0;cursor:pointer;transition:transform .3s}
+.pop::before{content:"";position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 2px,var(--pin,#e31) 3px 100%);box-shadow:2px 3px 2px rgba(0,0,0,.5);z-index:3}
+.pop:hover,.pop.sw{animation:swing .9s ease}
+@keyframes swing{0%{transform:rotate(var(--r))}25%{transform:rotate(calc(var(--r) + 7deg))}55%{transform:rotate(calc(var(--r) - 5deg))}80%{transform:rotate(calc(var(--r) + 2deg))}100%{transform:rotate(var(--r))}}
+.pop .hw{font-family:var(--f-h);line-height:1.25}
+.pop-main{left:4%;top:2%;width:62%;background:var(--c1);padding:12px 12px 14px;--r:-4deg}
+.pop-main img{width:100%;aspect-ratio:4/3;object-fit:cover;border:3px solid var(--ink)}
+.pop-main .hw{font-size:clamp(1.05rem,2.4vw,1.4rem);margin-top:8px}
+.pop-main .hw b{font-family:var(--f-d);font-weight:400;color:var(--c2);display:block;font-size:.95em}
+.pop-burst{right:2%;top:0;width:150px;height:150px;--r:10deg;background:var(--c2);color:#fff;display:grid;place-items:center;text-align:center;clip-path:polygon(50% 0,61% 13%,77% 6%,79% 23%,96% 25%,88% 40%,100% 52%,87% 62%,93% 79%,76% 79%,70% 96%,56% 86%,43% 100%,36% 84%,19% 92%,19% 75%,2% 70%,12% 56%,0 43%,15% 35%,9% 18%,27% 18%,33% 2%);box-shadow:none;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.55))}
+.pop-burst::before{display:none}
+.pop-burst .hw{font-size:1.25rem}
+.pop-burst .hw b{font-family:var(--f-d);font-weight:400;display:block;font-size:1.5rem;color:var(--c1)}
+.pop-try{right:0;top:44%;width:40%;background:var(--c3);padding:12px 14px;--r:5deg;--pin:#28f}
+.pop-try h4{font-family:var(--f-d);font-weight:400;font-size:1.05rem;display:flex;align-items:center;gap:6px}
+.pop-try h4 small{font-family:var(--f-h);font-size:.78rem;background:var(--ink);color:var(--c3);padding:0 6px}
+.pop-try ul{list-style:none;margin-top:6px;display:grid;gap:3px}
+.pop-try li{font-family:var(--f-h);font-size:.92rem;display:flex;gap:6px;align-items:center;cursor:pointer;padding:1px 6px;border:2px solid transparent}
+.pop-try li::before{content:"▶";font-size:.7rem}
+.pop-try li:hover,.pop-try li.on{border-color:var(--ink);background:#fff}
+.pop-try li.on::before{content:"♪"}
+.pop-age{left:0;bottom:4%;width:46%;background:var(--c4);padding:12px 14px;--r:3deg;--pin:#2c2}
+.pop-age .hw{font-size:1.1rem}
+.pop-age .hw b{font-family:var(--f-d);font-weight:400;font-size:1.5rem;display:block;line-height:1.1}
+.pop-price{right:6%;bottom:2%;width:150px;background:#fff;padding:8px 12px;--r:-6deg;--pin:#fc0;border:3px solid var(--ink);border-radius:4px}
+.pop-price .hw{font-size:.9rem}
+.pop-price b{display:block;font-family:var(--f-d);font-weight:400;font-size:1.7rem;color:#e31;line-height:1.1}
+.seal{position:absolute;z-index:40;pointer-events:none;font-family:var(--f-d);font-size:1rem;padding:4px 10px;transform:translate(-50%,-50%) rotate(var(--r)) scale(2);opacity:0;animation:seal .25s ease-out forwards;box-shadow:3px 3px 0 rgba(0,0,0,.5);white-space:nowrap}
+@keyframes seal{to{transform:translate(-50%,-50%) rotate(var(--r)) scale(1);opacity:1}}
+.vhint{position:absolute;left:0;bottom:-26px;font-family:var(--f-h);font-size:.86rem;color:var(--c1)}
+
+/* ティッカー：蛍光テープ */
+.tick{background:var(--c1);color:var(--ink);transform:rotate(-1.5deg);margin:10px -20px;border-block:3px solid var(--ink)}
+.tick span{font-family:var(--f-d);font-size:1.2rem}
+.tick span i{color:var(--c2)}
+
+/* ABOUT */
+.about-text h2{color:#fff}
+.about-text .h-b{color:var(--ink);background:var(--c1);padding:0 .15em;transform:rotate(-2deg)}
+.about-text p{font-weight:500}
+.facts span{font-family:var(--f-h);color:var(--ink);background:var(--c3);transform:rotate(-2deg)}
+.facts span:nth-child(2){background:var(--c2);color:#fff;transform:rotate(2deg)}
+.facts span:nth-child(3){background:var(--c4)}
+.photos figure{background:#fff;padding:7px;box-shadow:7px 9px 0 rgba(0,0,0,.6)}
+.photos figure:nth-child(1){transform:rotate(-3deg)}.photos figure:nth-child(2){transform:rotate(4deg)}.photos figure:nth-child(3){transform:rotate(-1deg)}
+.photos figcaption{font-family:var(--f-h);background:var(--c1);color:var(--ink);font-size:.9rem}
+.photos figure:nth-child(2) figcaption{background:var(--c2);color:#fff}
+
+/* NEXT LIVE */
+#next{background:#0d0d0d var(--board)}
+.flyer{background:#fff;padding:10px;transform:rotate(-2deg);box-shadow:10px 12px 0 var(--c2)}
+.flyer::after{content:"店長イチオシ!!";position:absolute;right:-14px;top:-18px;font-family:var(--f-h);font-size:1.2rem;background:var(--c1);color:var(--ink);padding:4px 12px;transform:rotate(8deg);box-shadow:4px 4px 0 rgba(0,0,0,.6)}
+.ldate{color:var(--c1)}
+.cdl{font-family:var(--f-h);color:var(--c3)}
+.cd div{background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--c2)}
+.cd small{font-family:var(--f-h)}
+.rvcard{background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--c1)}
+.rv-head{background:var(--c2);color:#fff}
+.rv-head span{font-family:var(--f-h)}
+.rv-lbl{font-family:var(--f-h);font-weight:400;font-size:1.05rem}
+.rv-lbl i{background:var(--ink);color:var(--c1);transform:rotate(-6deg)}
+.rv-t{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.rv-t.on{background:var(--c1);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.rv-qty button{border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.rv-sum{border:3px dashed var(--ink);background:#fffbe0}
+.rv-total{border-top:3px solid var(--ink)}.rv-total b{color:#e31}
+.rv-btn{border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.rv-btn:hover{background:var(--c3)}
+.rv-btn.primary{background:var(--c2);color:#fff;box-shadow:6px 6px 0 var(--ink)}
+.rv-btn.primary:hover{background:var(--c2);transform:translate(-2px,-2px)}
+.rv-toast{background:var(--ink);color:var(--c1)}
+details{background:var(--c1);color:var(--ink);transform:rotate(-.6deg)}
+details:nth-child(2){background:var(--c3);transform:rotate(.6deg)}
+details:nth-child(3){background:var(--c4)}
+summary{font-family:var(--f-h);font-weight:400;font-size:1.05rem}
+details p{font-weight:500}
+
+/* MEMBERS：ひとり1枚のPOP */
+.mg{background:#fff;color:var(--ink);padding:10px 10px 14px;box-shadow:7px 9px 0 rgba(0,0,0,.6)}
+.mg:nth-child(4n+1){background:var(--c1)}.mg:nth-child(4n+2){background:var(--c3)}.mg:nth-child(4n+3){background:var(--c2);color:#fff}.mg:nth-child(4n){background:var(--c4)}
+.mg:nth-child(odd){transform:rotate(-1.8deg)}.mg:nth-child(even){transform:rotate(1.5deg);margin-top:20px}
+.mg:hover{transform:rotate(0) translateY(-6px)}
+.mg::before{content:"";position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 2px,#e31 3px 100%);box-shadow:2px 3px 2px rgba(0,0,0,.5);z-index:6}
+.mg-gal{background:#222;border:3px solid var(--ink)}
+.mg-ph{background:repeating-linear-gradient(-45deg,#fff 0 14px,#eee 14px 28px);font-family:var(--f-h);color:var(--ink)}
+.mg-hint,.mg-count{font-family:var(--f-h);background:var(--ink);color:var(--c1)}
+.mg-dots i{background:rgba(0,0,0,.25)}.mg-dots{color:var(--ink)}
+.mg:nth-child(4n+3) .mg-dots{color:#fff}
+.mg-part{position:absolute;right:-12px;top:22px;z-index:7;background:var(--ink);color:var(--c1);font-family:var(--f-d);padding:2px 10px;transform:rotate(10deg)}
+.mg-en{font-family:var(--f-h)}
+.mg-pop{font-family:var(--f-h);font-size:.92rem;line-height:1.45;margin-top:8px;padding-top:8px;border-top:2px dashed currentColor}
+.mg-pop b{font-family:var(--f-d);font-weight:400}
+
+/* SCHEDULE */
+.sc-tabs button{border:3px solid var(--c1);background:transparent;color:var(--c1)}
+.sc-tabs button.on{background:var(--c1);color:var(--ink)}
+.sc-row{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--c3)}
+.sc-row:hover{transform:translate(-3px,-3px) rotate(-.5deg);box-shadow:9px 9px 0 var(--c2)}
+.sc-dt{background:var(--ink);color:var(--c1)}.sc-dt small{color:#fff;font-family:var(--f-h)}
+.sc-go{color:var(--c2)}
+.sc-row.past .sc-dt{background:#666}.sc-row.past .sc-go{color:#555;font-family:var(--f-h)}
+.btn{background:var(--c1);color:var(--ink);box-shadow:5px 5px 0 var(--c2);transform:rotate(-1.5deg)}
+.sns .btn:nth-child(2){background:var(--c3);transform:rotate(1.5deg)}
+.sns .btn:nth-child(3){background:var(--c2);color:#fff;box-shadow:5px 5px 0 var(--c1)}
+.sns .btn:nth-child(4){background:var(--c4);transform:rotate(2deg)}
+.btn:hover{transform:rotate(0) translateY(-3px)}
+footer{background:#0b0b0b;border-top:4px solid var(--c1)}
+footer .logo b{color:var(--c2)}
+footer p{font-family:var(--f-h)}
+.stk{background:#0b0b0b;border-top:3px solid var(--c1)}
+.stk-t b{color:var(--c1)}
+.stk-b{background:var(--c2);color:#fff;box-shadow:4px 4px 0 var(--c1)}
+@media(min-width:900px){.stk{border:3px solid var(--c1)}}
+@media(max-width:620px){.pop-burst{width:118px;height:118px}.pop-burst .hw{font-size:1rem}.pop-burst .hw b{font-size:1.2rem}.pop-try{width:52%}.pop-age{width:52%}.pop-price{width:124px}.pop-main{width:70%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="tm.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  const POP = [
+    ['声で泣かせて、', '音で踊らせる。'],
+    ['ギター1本で', '平成が戻ってくる。'],
+    ['低音が', '背中を押してくる。'],
+    ['見てるだけで', '楽しいドラム。']
+  ];
+  TM.render({page:'1', name:'ビレバンPOP',
+    visual:`
+      <div class="pop pop-main"><img src="${DS.PHOTO.live1}" alt="ライブ写真"><p class="hw"><b>店長イチオシ!!</b>聴けば分かる、ガチの生演奏。<br>ノスタルジーで終わらない平成バンド。</p></div>
+      <div class="pop pop-burst"><p class="hw">平成<b>ど真ん中</b>令和で鳴らす</p></div>
+      <div class="pop pop-try"><h4>試聴機 <small>タップで♪</small></h4><ul id="tryList">${DS.SONGS.slice(0,4).map((s,i)=>`<li data-i="${i}">${s[0]}</li>`).join('')}</ul></div>
+      <div class="pop pop-age"><p class="hw">20代は新鮮、40代は懐かしい。<b>気づけば全員、手拍子。</b></p></div>
+      <div class="pop pop-price"><p class="hw">12.12(土) 赤坂<b>¥3,500</b>前売／学生¥2,000</p></div>
+      <div class="vhint">↑ POPは揺らせる ／ 余白タップでシール</div>`});
+
+  /* メンバー：ひとこと手書きPOP付き（文言は仮） */
+  $('#mgrid').innerHTML = '';
+  DS.members('#mgrid', (m, gal, i) => `${gal}<div class="mg-part">${m.part}</div><h3 class="mg-name">${m.name}</h3><div class="mg-en">${m.en}</div><p class="mg-pop">${POP[i][0]}<b>${POP[i][1]}</b></p>`);
+  DS.reveal();
+
+  /* POP：タップでも揺れる（スマホ用） */
+  $$('.pop').forEach(p => p.addEventListener('click', () => {
+    p.classList.remove('sw'); void p.offsetWidth; p.classList.add('sw');
+  }));
+  /* 試聴機：曲ごとに違う短いフレーズ（雰囲気だけのダミー音） */
+  const PHR = [[523,659,784,1047,784],[659,587,523,587,659,659],[392,523,659,523,784],[587,698,880,698,587,523]];
+  $$('#tryList li').forEach(li => li.addEventListener('click', e => {
+    e.stopPropagation();
+    $$('#tryList li').forEach(x => x.classList.toggle('on', x === li));
+    DS.melody(PHR[+li.dataset.i], 'square', .14, .16, .05);
+  }));
+  /* 余白タップで値札シール */
+  const hv = $('#heroVisual'), SEALS = [['NEW!','#FFF100','#141414'],['オススメ','#FF2E93','#fff'],['SALE…じゃない','#39FF6A','#141414'],['生演奏','#FF8A00','#141414'],['在庫アリ','#fff','#e31']];
+  let si = 0;
+  hv.addEventListener('pointerdown', e => {
+    if (e.target.closest('.pop')) {
+      return;
+    }
+    const r = hv.getBoundingClientRect(), s = document.createElement('div'), d = SEALS[si++ % SEALS.length];
+    s.className = 'seal'; s.textContent = d[0]; s.style.background = d[1]; s.style.color = d[2];
+    s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; s.style.setProperty('--r', (Math.random() * 24 - 12) + 'deg');
+    hv.appendChild(s); DS.tone(880, 'square', .06, .05);
+    const seals = $$('.seal', hv);
+    if (seals.length > 10) {
+      seals[0].remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>

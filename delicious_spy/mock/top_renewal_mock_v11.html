@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DELICIOUS×SPY ― TOPリニューアル案 v11（Heisei Pop Magazine）</title>
+<!--
+  v11 ＝ 案D「Heisei Pop Magazine」
+  平成の雑誌（音楽誌・ファッション誌）の誌面デザイン。本番コードには触れない単体モック。
+  白地 × マゼンタ #FF2E88 / シアン #00B7FF / イエロー #FFD400。明朝×ゴシック混植、No.01 ナンバリング、帯・吹き出し。
+  ・表紙 → めくる（3D）で目次へ ／ 見出しがスクロールで飛び込む
+  ・メンバー特集＝見開きページをめくる ／ 3枚の写真はページ内に常時表示（タップで差し替え）
+  ・予約＝「綴じ込みハガキ」を出す演出 ／ ?clean または H キーで確認用の表示を消せます
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:wght@700;900&family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--mg:#FF2E88;--cy:#00B7FF;--ye:#FFD400;--ink:#151515;--soft:#f6f3ee;
+  --dis:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;--min:'Shippori Mincho B1','Hiragino Mincho ProN',serif;--gt:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;--num:'Anton','Impact',sans-serif;--bod:'Bodoni Moda','Didot',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#fff;background-image:radial-gradient(rgba(21,21,21,.06) 1px,transparent 1.3px);background-size:6px 6px;color:var(--ink);font-family:var(--gt);font-weight:500;line-height:1.75;overflow-x:hidden}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.sec{padding:60px 0 14px;position:relative}
+.hide{display:none!important}
+
+/* ===== ヘッダー ===== */
+header.site{position:fixed;inset:0 0 auto 0;z-index:50;height:52px;background:#fff;border-bottom:3px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{font-family:var(--bod);font-weight:900;font-size:1.15rem;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--mg)}
+nav.pc{display:none;gap:18px;align-items:center;font-weight:900;font-size:.82rem;letter-spacing:.06em}
+nav.pc a:hover{color:var(--mg)}
+nav.pc .cta{background:var(--mg);color:#fff;padding:4px 16px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.burger{width:40px;height:36px;border:2px solid var(--ink);background:var(--ye);font-size:1.2rem;font-weight:900}
+.drawer{position:fixed;inset:52px 0 auto 0;z-index:49;background:#fff;border-bottom:3px solid var(--ink);display:none;flex-direction:column}
+.drawer.open{display:flex}.drawer a{padding:13px 18px;font-weight:900;border-bottom:1px dashed #bbb;letter-spacing:.06em}.drawer a b{color:var(--mg);font-family:var(--num);font-weight:400;margin-right:8px}
+@media(min-width:900px){nav.pc{display:flex}.burger{display:none}}
+
+/* ===== 共通パーツ ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--mg);color:#fff;font-weight:900;letter-spacing:.06em;padding:13px 26px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:.15s;font-size:1rem}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.cy{background:var(--cy)}.btn.ye{background:var(--ye);color:var(--ink)}.btn.wh{background:#fff;color:var(--ink)}.btn.lg{font-size:1.1rem;padding:15px 30px}
+.link{font-weight:900;border-bottom:3px solid var(--ye);letter-spacing:.05em}.link:hover{border-color:var(--mg)}
+.mh{margin-bottom:22px;position:relative}
+.mh .no{display:inline-block;font-family:var(--num);font-size:1.45rem;line-height:1.5;letter-spacing:.05em;background:var(--c,var(--mg));color:#fff;padding:0 14px;rotate:-3deg}
+.mh .no.dk{color:var(--ink)}
+.mh h2{font-family:var(--dis);font-weight:400;font-size:clamp(1.8rem,8vw,3.6rem);line-height:1.2;margin-top:10px}
+.mh h2 mark{background:linear-gradient(transparent 60%,var(--ye) 60%);color:inherit;padding:0 .08em}
+.mh .kick{font-family:var(--min);font-weight:800;font-size:1.02rem;margin-top:6px}
+.mh .pn{position:absolute;right:0;top:0;font-family:var(--num);font-size:1rem;color:#aaa;letter-spacing:.1em}
+.slam{opacity:0;transform:translateX(-110px) rotate(-7deg) scale(1.25);transition:transform .65s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+.slam.r{transform:translateX(110px) rotate(7deg) scale(1.25)}
+.slam.in{opacity:1;transform:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+.burst{position:absolute;display:grid;place-items:center;text-align:center;font-weight:900;line-height:1.15;color:var(--mg);background:var(--ye);width:92px;height:92px;
+  clip-path:polygon(50% 0,60% 14%,78% 6%,80% 24%,98% 28%,88% 44%,100% 58%,84% 66%,90% 84%,70% 82%,62% 100%,50% 86%,38% 100%,30% 82%,10% 84%,16% 66%,0 58%,12% 44%,2% 28%,20% 24%,22% 6%,40% 14%);animation:spin 14s linear infinite}
+.burst b{font-size:.92rem;display:block;animation:spin 14s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pno{display:block;text-align:right;font-family:var(--num);letter-spacing:.12em;font-size:.85rem;color:#999;padding:10px 16px 0}
+
+/* ===== 表紙 ===== */
+.cover{perspective:1800px;padding:62px 14px 0;max-width:1120px;margin:0 auto;position:relative}
+.sheet{transform-origin:left center;position:relative;background:#fff;padding:0 2px 34px}
+.cover.flip .sheet{animation:peel .8s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes peel{to{transform:rotateY(-100deg);opacity:.2;filter:brightness(.8)}}
+.cvr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:.68rem;letter-spacing:.1em;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:3px 0}
+.cvr-top .bar{height:18px;width:64px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#fff 2px 4px,var(--ink) 4px 5px,#fff 5px 8px,var(--ink) 8px 11px,#fff 11px 12px);flex:none}
+.mast{font-family:var(--bod);font-weight:900;font-size:min(9.1vw,7rem);line-height:1.05;letter-spacing:-.045em;text-align:center;white-space:nowrap;margin:6px 0 4px}
+.mast i{font-style:normal;color:var(--mg);font-size:.8em;padding:0 .02em}
+.mast-sub{display:flex;justify-content:center;gap:10px;font-weight:900;font-size:.72rem;letter-spacing:.2em;margin-bottom:8px}
+.mast-sub span{background:var(--cy);color:#fff;padding:0 8px}.mast-sub span:nth-child(2){background:var(--ye);color:var(--ink)}
+.cvr{display:grid;gap:12px}
+.cvr-photo{position:relative}
+.cvr-photo .ph{aspect-ratio:16/10;background:linear-gradient(135deg,var(--cy),var(--mg));clip-path:polygon(0 0,100% 0,100% 90%,0 100%);overflow:hidden}
+.cvr-photo img{width:100%;height:100%;object-fit:cover}
+.cvr-photo .burst{right:-6px;top:-14px;width:104px;height:104px}.cvr-photo .burst b{font-size:.95rem}
+.cvr-photo .tag{position:absolute;left:0;bottom:2%;background:var(--ink);color:#fff;font-weight:900;font-size:.7rem;letter-spacing:.1em;padding:2px 10px}
+.catch{font-family:var(--min);font-weight:800;font-size:min(14vw,6.4rem);line-height:1.04;letter-spacing:-.02em;margin:4px 0 4px}
+.catch em{font-style:normal;background:linear-gradient(transparent 62%,var(--ye) 62%);padding:0 .05em}
+.catch .q{color:var(--mg)}
+.cvr-lead{font-family:var(--min);font-weight:600;font-size:.98rem}
+.cl{display:grid;gap:9px;align-content:start}
+.cl>a{display:block;padding:8px 14px 8px 12px;font-weight:900;line-height:1.35;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--bg);color:var(--fg,#fff);transform:rotate(var(--r,0deg));transition:.15s}
+.cl>a:hover{transform:rotate(0) translate(-2px,-2px)}
+.cl>a small{display:inline-block;font-family:var(--num);font-weight:400;font-size:.95rem;letter-spacing:.06em;background:var(--ink);color:#fff;padding:0 8px;margin-right:6px;rotate:-2deg}
+.cl>a span{font-size:1.02rem}
+.cl .a{--bg:var(--mg);--r:-1.2deg}.cl .b{--bg:var(--cy);--r:1deg}.cl .c{--bg:var(--ye);--fg:var(--ink);--r:-.8deg}.cl .d{--bg:#fff;--fg:var(--ink);--r:1.2deg}
+.cvr-info{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border-top:3px solid var(--ink);padding-top:8px;font-weight:900}
+.cvr-info .d{font-family:var(--num);font-size:2.1rem;line-height:1;color:var(--mg);letter-spacing:.02em}.cvr-info .d small{font-size:1rem;color:var(--ink)}
+.cvr-info .m{font-size:.86rem}
+.cvr-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}
+.dogear{position:absolute;right:12px;bottom:0;width:96px;height:96px;border:0;background:var(--ye);clip-path:polygon(100% 0,100% 100%,0 100%);filter:drop-shadow(-3px -3px 0 var(--ink));transition:.25s;z-index:3}
+.dogear span{position:absolute;left:66%;top:68%;translate:-50% -50%;font-weight:900;font-size:.7rem;rotate:-45deg;letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.dogear:hover{width:128px;height:128px}
+@media(min-width:880px){.cvr{grid-template-columns:1.25fr 1fr;gap:26px}.cvr-photo .ph{aspect-ratio:4/3}.cover{padding-top:70px}}
+
+/* ===== 帯 ===== */
+.obi-w{overflow:hidden;padding:18px 0;margin-top:10px}
+.obi{background:var(--ink);color:#fff;transform:rotate(-1.6deg);width:106%;margin-left:-3%;overflow:hidden;white-space:nowrap;border-block:3px solid var(--mg)}
+.obi .track{display:inline-flex;animation:mq 34s linear infinite}
+.obi span{font-family:var(--dis);font-size:1.05rem;padding:4px 18px}.obi span i{font-style:normal;color:var(--ye);margin-left:18px}
+.obi span:nth-child(even){font-family:var(--min);font-weight:800;color:var(--ye)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ===== 目次 ===== */
+.toc-list{border-top:4px solid var(--ink);margin-top:8px}
+.toc-list a{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--ink);transition:.15s}
+.toc-list a:hover{background:var(--ye);padding-left:12px}
+.toc-list .n{font-family:var(--num);font-size:2rem;line-height:1;color:var(--c)}
+.toc-list h3{font-family:var(--dis);font-weight:400;font-size:1.12rem;line-height:1.3}.toc-list h3 small{display:block;font-family:var(--min);font-weight:800;font-size:.82rem;color:#555}
+.toc-list .p{font-family:var(--num);color:#888;letter-spacing:.1em}
+@media(min-width:860px){.toc-list{display:grid;grid-template-columns:1fr 1fr;column-gap:34px}}
+
+/* ===== No.01 LIVE（見開き） ===== */
+.spread{display:grid;background:#fff;border:3px solid var(--ink);box-shadow:9px 9px 0 var(--cy);position:relative}
+.spread .pg{padding:18px 16px}
+.flyer-pg{background:var(--soft);display:grid;place-items:center;position:relative;border-bottom:3px solid var(--ink)}
+.flyer-pg .fl{rotate:-2deg;border:6px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.28);background:#ddd;max-width:380px;width:100%}
+.flyer-pg .tape{position:absolute;top:10px;left:50%;translate:-50% 0;width:96px;height:26px;background:rgba(255,212,0,.8);rotate:3deg}
+.spread h3{font-family:var(--min);font-weight:800;font-size:clamp(1.8rem,7vw,3rem);line-height:1.15;margin:6px 0 2px}
+.spread h3 em{font-style:normal;color:var(--mg)}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;font-weight:900;font-size:.76rem;letter-spacing:.1em;padding:1px 12px;color:#fff;background:var(--mg);rotate:-2deg}.badge.cy{background:var(--cy)}
+.sub{font-size:.84rem;color:#555;font-weight:700}
+.cd{display:flex;gap:8px;align-items:stretch;margin:14px 0 10px;flex-wrap:wrap}
+.cd .lbl{flex:1 0 100%;font-weight:900;font-size:.82rem;letter-spacing:.1em}.cd .lbl::before{content:"▶ ";color:var(--mg)}
+.cd .u{background:var(--cy);color:#fff;border:3px solid var(--ink);text-align:center;padding:0 4px;min-width:62px;flex:1;max-width:96px;box-shadow:3px 3px 0 var(--ink)}
+.cd .u b{display:block;font-family:var(--num);font-weight:400;font-size:2.2rem;line-height:1.25;letter-spacing:.04em}.cd .u small{display:block;font-weight:900;font-size:.6rem;letter-spacing:.14em;background:var(--ink);margin:0 -4px}
+.dt-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+.dt-bar .d{font-family:var(--num);font-size:2.4rem;line-height:1;letter-spacing:.02em;background:var(--ye);padding:2px 12px}.dt-bar .w{font-weight:900;line-height:1.4}
+.prices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.price{border:2px dashed var(--ink);padding:3px 12px;text-align:center;background:#fff}.price small{display:block;font-weight:900;font-size:.66rem;letter-spacing:.1em;color:#666}.price b{font-family:var(--num);font-weight:400;font-size:1.5rem;letter-spacing:.04em}
+.price.hot{background:var(--mg);color:#fff;border-style:solid;border-color:var(--ink)}.price.hot small{color:#fff}
+.fine{font-size:.76rem;color:#666;margin-top:4px}
+@media(min-width:800px){.spread{grid-template-columns:1fr 1.2fr}.flyer-pg{border-bottom:0;border-right:3px solid var(--ink)}.spread .pg{padding:26px 26px}}
+
+/* 綴じ込みハガキ */
+.postcard{position:relative;background:#fffdf6;border:2px solid var(--ink);margin:18px 0 6px;padding:14px;display:grid;grid-template-columns:1fr 92px;gap:10px;transition:transform .8s cubic-bezier(.6,-.2,.7,.6),opacity .8s;background-image:repeating-linear-gradient(135deg,var(--mg) 0 10px,#fff 10px 20px,var(--cy) 20px 30px,#fff 30px 40px);background-size:100% 6px;background-repeat:no-repeat;background-position:top}
+.postcard::before{content:"✂ きりとり線";position:absolute;left:10px;top:-11px;background:#fff;font-size:.7rem;font-weight:900;letter-spacing:.1em;padding:0 6px}
+.postcard .tx b{display:block;font-family:var(--dis);font-weight:400;font-size:1.15rem;line-height:1.3;margin:2px 0 6px}
+.postcard .ln{border-bottom:1px solid var(--ink);font-size:.76rem;font-weight:700;padding:2px 0;margin-top:5px;color:#666}
+.stamp{border:2px dashed #999;display:grid;place-items:center;text-align:center;font-size:.64rem;font-weight:900;color:#777;min-height:92px;position:relative}
+.stamp b{display:block;font-family:var(--num);font-weight:400;font-size:1.3rem;color:var(--mg)}
+.postmark{position:absolute;right:50px;top:30px;width:92px;height:92px;border:3px solid var(--mg);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--mg);font-weight:900;font-size:.7rem;line-height:1.2;rotate:-14deg;opacity:0;scale:2.2;transition:.3s cubic-bezier(.3,1.6,.5,1)}
+.postmark b{font-family:var(--num);font-weight:400;font-size:1.1rem;letter-spacing:.06em;display:block}
+.postcard.sent .postmark{opacity:.92;scale:1}
+.postcard.sent{transform:translate(0,-6px) rotate(-1.5deg)}
+.send-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:10px}
+.howto{display:grid;gap:10px;margin-top:20px}
+.howto .st{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;border:2px solid var(--ink);padding:8px 10px;background:#fff}
+.howto .st .n{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--num);font-size:1.5rem}
+.howto h4{font-weight:900;line-height:1.3}.howto p{font-size:.82rem;color:#555;line-height:1.5}
+@media(min-width:800px){.howto{grid-template-columns:repeat(3,1fr)}}
+/* Q&A 吹き出し */
+.qa{margin-top:22px}
+.qa h4{font-family:var(--dis);font-weight:400;font-size:1.15rem;margin-bottom:8px}.qa h4 span{background:var(--ye);padding:0 8px}
+.qa details{margin-bottom:10px}
+.qa summary{list-style:none;cursor:pointer;display:inline-block;background:var(--cy);color:#fff;font-weight:900;padding:8px 16px;border:3px solid var(--ink);border-radius:18px 18px 18px 2px;max-width:90%}
+.qa summary::-webkit-details-marker{display:none}.qa summary::before{content:"Q. ";font-family:var(--num);font-weight:400}
+.qa details p{margin:8px 0 0 auto;max-width:88%;background:#fff;border:3px solid var(--mg);padding:8px 14px;border-radius:18px 18px 2px 18px;font-weight:700;font-size:.9rem}
+.qa details p::before{content:"A. ";color:var(--mg);font-family:var(--num)}
+
+/* 付録 楽譜 */
+.board{margin-top:60px;padding:18px 16px 14px;background:var(--ye);border-block:4px solid var(--ink);position:relative}
+.board .in-w{max-width:1100px;margin:0 auto;position:relative}
+.board .ttl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
+.board .ttl b{font-family:var(--dis);font-weight:400;font-size:1.25rem;background:var(--mg);color:#fff;padding:0 12px;rotate:-1.5deg}.board .ttl span{font-weight:900;font-size:.82rem}
+.staff{position:relative;height:118px;background:#fff;border:3px solid var(--ink);overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.staff .line{position:absolute;left:3%;right:3%;height:2px;background:var(--ink)}
+.staff .clef{position:absolute;left:10px;top:50%;translate:0 -52%;font-size:3.2rem;color:var(--mg)}
+.note{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);background:var(--c);translate:-50% -50%;padding:0;transition:transform .15s}
+.note:hover{transform:scale(1.2)}.note.hit{animation:hit .45s}
+@keyframes hit{0%{transform:scale(1)}30%{transform:scale(1.7) rotate(20deg)}100%{transform:scale(1)}}
+
+/* ===== No.02 MEMBER（フリップブック） ===== */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{border:3px solid var(--ink);background:#fff;font-weight:900;padding:2px 12px;line-height:1.5;font-size:.86rem}
+.chips button b{font-family:var(--num);font-weight:400;color:var(--mg);margin-right:6px;font-size:1.05rem}
+.chips button.on{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--mg)}.chips button.on b{color:var(--ye)}
+.book{perspective:1800px;display:grid}
+.mpage{grid-area:1/1;display:grid;background:#fff;border:3px solid var(--ink);box-shadow:9px 9px 0 var(--mg);visibility:hidden;transform-origin:left center;backface-visibility:hidden;position:relative}
+.mpage.on{visibility:visible;z-index:1}
+.mpage.leave{z-index:3;animation:turn .52s cubic-bezier(.5,0,.7,.5) forwards}
+.mpage.enter{z-index:1}
+@keyframes turn{to{transform:rotateY(-95deg);filter:brightness(.82)}}
+.mpage .lp{padding:16px;background:var(--soft);border-bottom:3px solid var(--ink)}
+.mpage .rp{padding:16px 16px 18px;position:relative;overflow:hidden}
+.mpage .main{aspect-ratio:1/1;background:#ddd;clip-path:polygon(0 0,100% 0,100% 93%,0 100%);overflow:hidden;border-top:4px solid var(--c)}
+.mpage .main img,.mpage .main .ph3{width:100%;height:100%;object-fit:cover;object-position:center top}
+.ph3{display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,#eee 0 10px,#e2e2e2 10px 20px);color:#777;font-weight:900;font-size:1.1rem}.ph3 small{display:block;font-size:.7rem;font-weight:700}
+.mpage .ths{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mpage .ths button{padding:0;border:3px solid var(--ink);background:#ddd;aspect-ratio:1/1;overflow:hidden;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);position:relative}
+.mpage .ths button.on{border-color:var(--c);outline:3px solid var(--ink)}
+.mpage .ths img,.mpage .ths .ph3{width:100%;height:100%;object-fit:cover;object-position:center top;font-size:.66rem}
+.mpage .hint{font-size:.72rem;font-weight:900;color:#777;margin-top:6px;letter-spacing:.08em}
+.big-no{font-family:var(--num);font-size:min(30vw,11rem);line-height:.9;color:transparent;-webkit-text-stroke:3px var(--c);position:absolute;right:6px;top:-4px;letter-spacing:.02em;pointer-events:none}
+.part-chip{display:inline-block;background:var(--c);color:#fff;font-family:var(--dis);padding:0 14px;rotate:-2deg;font-size:1.05rem}
+.mpage h3{font-family:var(--dis);font-weight:400;font-size:clamp(2rem,9vw,3.2rem);line-height:1.12;margin:10px 0 0;position:relative}
+.mpage .en{font-family:var(--bod);font-weight:700;letter-spacing:.14em;font-size:.88rem;color:#666}
+.mpage .prof{margin:14px 0;border-top:3px solid var(--ink);font-size:.88rem}
+.mpage .prof div{display:grid;grid-template-columns:86px 1fr;border-bottom:1px solid #bbb;padding:5px 0}.mpage .prof dt{font-weight:900;color:var(--c)}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);padding:10px 14px;border-radius:16px;font-family:var(--min);font-weight:800;line-height:1.55;margin-top:14px;box-shadow:4px 4px 0 var(--c)}
+.bubble::after{content:"";position:absolute;left:30px;top:-14px;width:22px;height:22px;background:#fff;border-left:3px solid var(--ink);border-top:3px solid var(--ink);rotate:45deg}
+.bubble small{display:block;font-family:var(--gt);font-size:.7rem;color:#777;margin-top:2px}
+.flip-ctl{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.flip-ctl .btn{padding:8px 18px;font-size:.9rem}.flip-ctl .pgn{font-family:var(--num);letter-spacing:.14em;font-size:1.1rem}
+@media(min-width:800px){.mpage .main{aspect-ratio:4/5}.mpage{grid-template-columns:1fr 1fr}.mpage .lp{border-bottom:0;border-right:3px solid var(--ink);padding:24px}.mpage .rp{padding:30px 26px}}
+
+/* ===== No.03 DISCOGRAPHY ===== */
+.dgrid{display:grid;gap:22px}
+.dc{display:grid;grid-template-columns:128px 1fr;gap:14px;border:3px solid var(--ink);background:#fff;padding:12px;box-shadow:6px 6px 0 var(--c);position:relative}
+.dc .jk{position:relative;rotate:-2.5deg;align-self:start}
+.dc .jk img,.dc .jk .ph3{aspect-ratio:1/1;width:100%;object-fit:cover;border:3px solid var(--ink);background:#ddd}
+.dc .rk{position:absolute;left:-10px;top:-12px;font-family:var(--num);font-size:1.2rem;line-height:1;background:var(--c);color:#fff;border:3px solid var(--ink);padding:3px 8px;letter-spacing:.04em}
+.dc .ty{font-weight:900;font-size:.72rem;letter-spacing:.12em;color:var(--c)}
+.dc h3{font-family:var(--dis);font-weight:400;font-size:1.3rem;line-height:1.25;margin:2px 0}
+.dc .dd{font-family:var(--num);letter-spacing:.08em;color:#666}
+.dc .tl{list-style:none;margin-top:6px;font-size:.84rem;font-weight:700;columns:1}.dc .tl li{border-bottom:1px dotted #aaa}.dc .tl li span{font-family:var(--num);font-weight:400;color:var(--c);margin-right:8px}
+.dc .btn{padding:4px 14px;font-size:.78rem;margin-top:10px;box-shadow:3px 3px 0 var(--ink)}
+.dc .burst{right:-12px;top:-20px;width:84px;height:84px;font-size:.8rem}
+.dc.big{grid-template-columns:150px 1fr}
+@media(min-width:800px){.dgrid{grid-template-columns:1fr 1fr}.dc{grid-template-columns:170px 1fr}.dc.big{grid-template-columns:170px 1fr}}
+.note-s{font-size:.78rem;color:#666;margin-top:14px;font-weight:700}
+
+/* ===== No.04 RESPECT ===== */
+.collab{background:var(--mg);margin-top:60px;border-block:4px solid var(--ink);padding:48px 0 44px;color:#fff;position:relative;overflow:hidden;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.1) 0 14px,transparent 14px 28px)}
+.collab .mh .no{background:var(--ye);color:var(--ink)}.collab .mh h2 mark{background:linear-gradient(transparent 60%,#7a0b3f 60%)}
+.collab .grid{display:grid;gap:26px}
+.collab .fl{position:relative;justify-self:center;max-width:380px;width:100%}
+.collab .fl img{border:7px solid #fff;box-shadow:8px 10px 0 var(--ink);rotate:2.4deg;background:#ccc;min-height:200px}
+.collab .fl .tape{position:absolute;top:-12px;left:30%;width:90px;height:26px;background:rgba(255,212,0,.85);rotate:-5deg;z-index:2}
+.collab h3{font-family:var(--bod);font-weight:900;font-size:clamp(2.1rem,10vw,4.2rem);line-height:1;letter-spacing:-.03em}
+.collab h3 i{font-style:normal;color:var(--ye)}
+.collab .lead{font-family:var(--min);font-weight:800;font-size:1.05rem;margin:10px 0}
+.collab .vol{display:grid;gap:8px;margin:14px 0}
+.collab .vol div{background:#fff;color:var(--ink);border:3px solid var(--ink);padding:8px 14px;font-weight:900;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:4px 4px 0 var(--ink)}
+.collab .vol b{font-family:var(--num);font-weight:400;background:var(--cy);color:#fff;padding:0 10px;letter-spacing:.06em}
+.collab .vol .full{background:var(--mg);color:#fff;padding:0 10px;font-size:.78rem;rotate:-2deg}
+.collab .note-s{color:#fff;opacity:.9}
+@media(min-width:800px){.collab .grid{grid-template-columns:.8fr 1.2fr;align-items:center}}
+
+/* ===== No.05 NEWS ===== */
+.nl{border-top:4px solid var(--ink)}
+.nl a{display:grid;grid-template-columns:42px 112px 1fr;gap:6px 10px;align-items:baseline;padding:11px 4px;border-bottom:1px dashed var(--ink);position:relative;transition:.15s}
+.nl a:hover{background:#fff7c2}
+.nl .i{font-family:var(--num);color:var(--mg);font-size:1.4rem;line-height:1}
+.nl time{font-family:var(--num);letter-spacing:.06em;font-size:1.1rem}
+.nl .new{display:inline-block;background:var(--mg);color:#fff;font-size:.68rem;font-weight:900;padding:0 8px;rotate:-3deg;margin-right:8px;letter-spacing:.1em}
+.nl b{font-weight:900}
+@media(max-width:560px){.nl a{grid-template-columns:34px 1fr}.nl a>span{grid-column:1/-1}}
+
+/* ===== No.06 SCHEDULE ===== */
+.tabs{display:flex;gap:6px;margin-bottom:0}
+.tab{border:3px solid var(--ink);border-bottom:0;background:#fff;font-weight:900;padding:5px 18px;font-size:.9rem}.tab.on{background:var(--ink);color:#fff}
+.rows{border:3px solid var(--ink);background:#fff}
+.row{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:12px;border-bottom:2px dashed #aaa}
+.row:last-child{border-bottom:0}.row:hover{background:#fff7c2}
+.row .dt{font-family:var(--num);font-size:1.7rem;line-height:1;text-align:center;background:var(--ye);padding:6px 2px;letter-spacing:.02em}.row .dt small{display:block;font-size:.72rem;letter-spacing:.14em}
+.row.past .dt{background:#e5e5e5;color:#666}
+.row h4{font-weight:900;line-height:1.35}.row .vn{font-size:.82rem;color:#555;font-weight:700}
+.row .go{font-weight:900;color:#fff;background:var(--mg);padding:3px 12px;font-size:.82rem;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.row .done{font-weight:900;color:#777;font-size:.8rem}
+.row .full{display:inline-block;background:var(--mg);color:#fff;font-size:.68rem;padding:0 8px;margin-left:8px;rotate:-3deg;vertical-align:middle}
+.more-w{text-align:center;margin-top:20px}
+
+/* ===== No.07 LINKS ===== */
+.links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.links a{display:block;text-align:center;border:3px solid var(--ink);padding:14px 8px;font-weight:900;background:var(--bg);color:var(--fg,#fff);box-shadow:5px 5px 0 var(--ink);transition:.15s;rotate:var(--r,0deg)}
+.links a:hover{transform:translate(-2px,-2px)}.links a b{display:block;font-family:var(--dis);font-weight:400;font-size:1.25rem}
+.links a small{font-size:.74rem;letter-spacing:.08em}
+@media(min-width:760px){.links{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== 奥付 ===== */
+footer{margin-top:70px;background:var(--ink);color:#fff;padding:30px 16px 90px;text-align:center}
+.next-issue{max-width:720px;margin:0 auto 24px;border:3px solid var(--ye);padding:14px;position:relative}
+.next-issue .t{position:absolute;left:50%;top:-16px;translate:-50% 0;background:var(--ye);color:var(--ink);font-family:var(--dis);padding:0 16px;white-space:nowrap}
+.next-issue b{font-family:var(--min);font-weight:800;font-size:1.25rem;display:block;margin-top:6px}.next-issue small{display:block;font-size:.82rem;color:#ccc;margin-top:2px}
+footer .colo{font-size:.78rem;color:#bbb;line-height:1.8}
+footer .lg{font-family:var(--bod);font-weight:900;font-size:1.6rem;margin-bottom:6px}.footer-mg{color:var(--mg)}
+
+/* ===== 固定UI ===== */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:48;background:#fff;border-top:3px solid var(--ink);padding:8px 12px;display:none;align-items:center;justify-content:space-between;gap:10px;transform:translateY(110%);transition:transform .3s}
+.sticky.show{transform:none}.sticky .t{font-size:.76rem;font-weight:900;line-height:1.3}.sticky .t b{display:block;font-family:var(--num);font-weight:400;font-size:1.15rem;color:var(--mg);letter-spacing:.04em}
+.sticky .btn{padding:8px 20px;font-size:.92rem;box-shadow:3px 3px 0 var(--ink)}
+.mockbar{position:fixed;right:10px;top:60px;z-index:60;background:var(--ye);color:var(--ink);padding:3px 9px;font-weight:900;font-size:.72rem;border:2px solid var(--ink)}
+html.clean .mockbar{display:none!important}
+@media(max-width:899px){.sticky{display:flex}.mockbar{top:auto;bottom:74px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.slam,.reveal{opacity:1!important;transform:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site">
+  <a href="#top" class="logo">DELICIOUS<i>×</i>SPY</a>
+  <nav class="pc"><a href="#toc">目次</a><a href="#live">LIVE</a><a href="#member">MEMBER</a><a href="#music">MUSIC</a><a href="#respect">特集</a><a href="#news">NEWS</a><a href="#live" class="cta">予約</a></nav>
+  <button class="burger" id="burger" aria-label="メニュー">≡</button>
+</header>
+<div class="drawer" id="drawer"><a href="#toc"><b>P.02</b>目次</a><a href="#live"><b>No.01</b>LIVE / 予約</a><a href="#member"><b>No.02</b>MEMBER</a><a href="#music"><b>No.03</b>MUSIC</a><a href="#respect"><b>No.04</b>RESPECT 89-19</a><a href="#news"><b>No.05</b>NEWS</a><a href="#schedule"><b>No.06</b>SCHEDULE</a><a href="#sns"><b>No.07</b>LINKS</a></div>
+<div class="mockbar">MOCK v11 ／ H で非表示</div>
+
+<main id="top">
+<!-- ===== 表紙 ===== -->
+<section class="cover" id="hero">
+  <div class="sheet" id="sheet">
+    <div class="cvr-top"><span>2026 DEC. ISSUE ／ Vol.12</span><span>特別定価 0円（立ち読み歓迎）</span><i class="bar" aria-hidden="true"></i></div>
+    <h1 class="mast">DELICIOUS<i>×</i>SPY</h1>
+    <div class="mast-sub"><span>月刊</span><span>いまだ、青春。</span><span>でりすぱ</span></div>
+    <div class="cvr">
+      <div>
+        <div class="cvr-photo">
+          <div class="burst"><b>予約<br>受付中!</b></div>
+          <div class="ph"><img src="https://delicious-spy.com/wp-content/uploads/2026/04/20260405_AKASAKA.jpeg" alt="DELICIOUS×SPY 今月の表紙" onerror="this.remove()"></div>
+          <span class="tag">今月の表紙：DELICIOUS×SPY（2026.04.05 @AKASAKA）</span>
+        </div>
+        <h2 class="catch"><em>いまだ、</em><br><span class="q">青春。</span></h2>
+        <p class="cvr-lead"><b>美食諜報員</b>が奏でる、等身大の青春ロック。年齢なんてただの数字、誰でも「いまだ、青春」。</p>
+      </div>
+      <div class="cl">
+        <a class="a" href="#live"><small>No.01</small><span>12.12 赤坂ライブ、予約受付中!!</span></a>
+        <a class="b" href="#member"><small>No.02</small><span>【特集】メンバー4人、ぜんぶ見せます</span></a>
+        <a class="c" href="#music"><small>No.03</small><span>新譜レビュー「スタートライン」</span></a>
+        <a class="d" href="#respect"><small>No.04</small><span>コラボ企画 RESPECT 89-19</span></a>
+        <div class="cvr-info"><div class="d">12.12 <small>SAT</small></div><div class="m">navey floor AKASAKA<br>OPEN 16:45 ／ START 17:15 ／ ADV ¥3,500</div></div>
+        <div class="cvr-cta"><a class="btn lg" href="#live">▶ ライブを予約する</a><a class="link" href="#toc">目次を見る</a></div>
+      </div>
+    </div>
+  </div>
+  <button class="dogear" id="dogear" aria-label="ページをめくる"><span>めくる</span></button>
+</section>
+
+<div class="obi-w" aria-hidden="true"><div class="obi"><div class="track" id="mq"></div></div></div>
+
+<!-- ===== 目次 ===== -->
+<section class="sec" id="toc" style="padding-top:34px">
+  <div class="wrap">
+    <div class="mh"><span class="no slam" style="--c:var(--cy)">P.02</span><h2 class="slam r">CONTENTS<br><mark>今月の目次</mark></h2><span class="pn">TABLE OF CONTENTS</span></div>
+    <div class="toc-list reveal">
+      <a href="#live" style="--c:var(--mg)"><span class="n">No.01</span><h3>巻頭特集：12.12 赤坂で会おう<small>ライブ予約・チケット情報</small></h3><span class="p">P.03</span></a>
+      <a href="#member" style="--c:var(--cy)"><span class="n">No.02</span><h3>メンバー4人、ぜんぶ見せます<small>ひとり3ページ分の写真つき</small></h3><span class="p">P.06</span></a>
+      <a href="#music" style="--c:#e6b800"><span class="n">No.03</span><h3>新譜＆ディスコグラフィ<small>シングル3枚・アルバム1枚</small></h3><span class="p">P.10</span></a>
+      <a href="#respect" style="--c:var(--mg)"><span class="n">No.04</span><h3>コラボ企画 RESPECT 89-19<small>満員御礼の記録</small></h3><span class="p">P.12</span></a>
+      <a href="#news" style="--c:var(--cy)"><span class="n">No.05</span><h3>ニュース短信<small>最近のおしらせ</small></h3><span class="p">P.14</span></a>
+      <a href="#schedule" style="--c:#e6b800"><span class="n">No.06</span><h3>ライブ情報 INFORMATION<small>これから／これまで</small></h3><span class="p">P.15</span></a>
+      <a href="#sns" style="--c:var(--mg)"><span class="n">No.07</span><h3>おたよりコーナー<small>SNS・動画・チケット</small></h3><span class="p">P.16</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== No.01 LIVE ===== -->
+<section class="sec" id="live" style="padding-top:44px">
+  <div class="wrap">
+    <div class="mh"><span class="no slam">No.01</span><h2 class="slam r">12.12、<br><mark>赤坂で会おう。</mark></h2><p class="kick reveal">巻頭特集 ― 誕生日と周年が重なる、特別な夜。</p><span class="pn">P.03-05</span></div>
+    <div class="spread reveal">
+      <div class="pg flyer-pg"><span class="tape"></span><img class="fl" src="https://delicious-spy.com/wp-content/uploads/2026/10/12.12%E7%94%9F%E8%AA%95%E3%83%95%E3%83%A9%E3%82%A4%E3%83%A4%E3%83%BC-scaled.png" alt="FIFTEEN OVER TEN フライヤー" onerror="this.style.minHeight='260px'"></div>
+      <div class="pg">
+        <div class="badge-row"><span class="badge">予約受付中</span><span class="badge cy">誕生日＆周年の特別公演</span></div>
+        <h3>FIFTEEN <em>OVER</em> TEN</h3>
+        <p class="sub">KAGURA 15th Birthday &amp; 10th Anniversary Live ／ DELICIOUS×SPY presents</p>
+        <div class="cd"><div class="lbl" id="cdLabel">開演まで あと</div>
+          <div class="u"><b id="cdD">--</b><small>DAYS</small></div><div class="u"><b id="cdH">--</b><small>HOURS</small></div><div class="u"><b id="cdM">--</b><small>MIN</small></div><div class="u"><b id="cdS">--</b><small>SEC</small></div></div>
+        <div class="dt-bar"><div class="d">2026.12.12 SAT</div><div class="w">navey floor AKASAKA<br>OPEN 16:45 ／ START 17:15</div></div>
+        <div class="prices"><div class="price"><small>ADV 前売</small><b>¥3,500</b></div><div class="price"><small>DOOR 当日</small><b>¥4,000</b></div><div class="price hot"><small>STUDENT 学生</small><b>¥2,000</b></div></div>
+        <p class="fine">※ 別途ドリンク代 +1D ¥700 ／ 学生は学生証提示</p>
+
+        <div class="postcard" id="postcard">
+          <div class="tx"><span class="badge" style="font-size:.66rem">綴じ込み付録</span><b>ライブ予約ハガキ</b>
+            <div class="ln">お名前：＿＿＿＿＿＿＿＿</div><div class="ln">人　数：＿＿ 名　／　12.12 AKASAKA</div></div>
+          <div class="stamp"><div>切手<br>ここ<b>¥3,500</b></div></div>
+          <div class="postmark"><div>RESERVED<b>12.12</b>AKASAKA</div></div>
+        </div>
+        <div class="send-row"><a class="btn lg" id="sendBtn" href="https://forms.gle/2fsgobsVGWfqhfrN8" target="_blank" rel="noopener">✉ ハガキを出す（予約フォーム）</a><a class="link" href="#schedule">他のライブを見る</a></div>
+      </div>
+    </div>
+
+    <div class="howto reveal">
+      <div class="st" style="--c:var(--mg)"><span class="n">1</span><div><h4>予約フォームを開く</h4><p>「ハガキを出す」からフォームへ。スマホでOK。</p></div></div>
+      <div class="st" style="--c:var(--cy)"><span class="n">2</span><div><h4>名前と人数を入力</h4><p>入力は1分ほど。（※文言は仮）</p></div></div>
+      <div class="st" style="--c:#e6b800"><span class="n">3</span><div><h4>当日、会場へ</h4><p>受付で名前を伝えて、ドリンク代をお支払い。</p></div></div>
+    </div>
+    <div class="qa reveal">
+      <h4><span>読者のお悩み相談室</span>（※回答文は仮）</h4>
+      <details><summary>ひとりで行っても大丈夫？</summary><p>ひとり参戦のお客さんも多いです。気軽にお越しください。</p></details>
+      <details><summary>何を持っていけばいい？</summary><p>予約したお名前とドリンク代(¥700)、スマホがあれば十分です。</p></details>
+      <details><summary>ノリ方がわからない…</summary><p>手拍子でも、じっと聴くだけでもOK。好きな楽しみ方でどうぞ。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 付録：楽譜 -->
+<section class="board">
+  <div class="in-w">
+    <div class="ttl"><b>今月の付録：ミニ楽譜</b><span>♪ 音符をタップすると、音が鳴るよ。</span></div>
+    <div class="staff" id="staff"><span class="clef">𝄞</span></div>
+  </div>
+</section>
+
+<!-- ===== No.02 MEMBER ===== -->
+<section class="sec" id="member">
+  <div class="wrap">
+    <div class="mh"><span class="no slam" style="--c:var(--cy)">No.02</span><h2 class="slam r">メンバー4人、<br><mark>ぜんぶ見せます。</mark></h2><p class="kick reveal">特集 ― ページをめくって、ひとりずつ会いにきて。</p><span class="pn">P.06-09</span></div>
+    <div class="chips reveal" id="chips"></div>
+    <div class="book reveal" id="book"></div>
+    <div class="flip-ctl reveal"><button class="btn cy" id="prevP">◀ 前のページ</button><span class="pgn" id="pgn">01 / 04</span><button class="btn" id="nextP">次のページ ▶</button></div>
+  </div>
+</section>
+
+<!-- ===== No.03 MUSIC ===== -->
+<section class="sec" id="music">
+  <div class="wrap">
+    <div class="mh"><span class="no slam dk" style="--c:var(--ye)">No.03</span><h2 class="slam r">今月の新譜、<br><mark>いち押し。</mark></h2><p class="kick reveal">新譜レビュー＆ディスコグラフィ ― 発売順ではなく「新しい順」でどうぞ。</p><span class="pn">P.10-11</span></div>
+    <div class="dgrid">
+      <article class="dc big reveal" style="--c:var(--mg)"><div class="burst"><b>NEW!</b></div>
+        <div class="jk"><span class="rk">No.1</span><img src="https://delicious-spy.com/wp-content/uploads/2026/06/CC381C55-E8C9-444D-AB53-C5182C07C5E5.jpg" alt="スタートライン ジャケット" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'JACKET'}))"></div>
+        <div><div class="ty">3rd SINGLE</div><h3>スタートライン</h3><div class="dd">2026.08.15</div><p style="font-size:.86rem;margin-top:4px">最新シングル。「いまだ、青春。」の合言葉を、そのまま曲にした一枚。（※紹介文は仮）</p><a class="btn" href="#">▶ 聴く（リンク仮）</a></div></article>
+      <article class="dc reveal" style="--c:var(--cy)">
+        <div class="jk"><span class="rk">No.2</span><img src="https://delicious-spy.com/wp-content/uploads/2025/06/LINE_ALBUM_2025623_250627_1.jpg" alt="ミルキーウエイ ジャケット" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'JACKET'}))"></div>
+        <div><div class="ty">2nd SINGLE</div><h3>ミルキーウエイ</h3><div class="dd">2025.07.07</div><a class="btn" href="#">▶ 聴く（リンク仮）</a></div></article>
+      <article class="dc reveal" style="--c:#e6b800">
+        <div class="jk"><span class="rk">No.3</span><img src="https://delicious-spy.com/wp-content/uploads/2025/08/メッセージ-ジャケット.jpeg" alt="メッセージ ジャケット" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'JACKET'}))"></div>
+        <div><div class="ty">1st SINGLE</div><h3>メッセージ</h3><div class="dd">2025.05.10</div><a class="btn" href="#">▶ 聴く（リンク仮）</a></div></article>
+      <article class="dc reveal" style="--c:var(--mg)">
+        <div class="jk"><span class="rk">No.4</span><img src="https://delicious-spy.com/wp-content/uploads/2025/07/IMG_6594.jpeg" alt="作戦会議vol.1 ジャケット" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'JACKET'}))"></div>
+        <div><div class="ty">1st ALBUM</div><h3>作戦会議 vol.1</h3><div class="dd">2025.08.03</div>
+          <ul class="tl"><li><span>01</span>メッセージ</li><li><span>02</span>トライ！！</li><li><span>03</span>CHILL</li><li><span>04</span>優しくしてね</li><li><span>05</span>おしえて。</li><li><span>06</span>SE～Attention！～</li><li><span>07</span>エトワール</li></ul></div></article>
+    </div>
+    <p class="note-s">※ 「聴く」は各配信ページへのリンクに差し替え予定（仮）。ジャケットは既存サイトの画像を読み込んでいます。</p>
+  </div>
+</section>
+
+<!-- ===== No.04 RESPECT ===== -->
+<section class="collab" id="respect">
+  <div class="wrap">
+    <div class="mh"><span class="no slam">No.04</span><h2 class="slam r">コラボ企画<br><mark>特集</mark></h2><span class="pn" style="color:#fff">P.12-13</span></div>
+    <div class="grid">
+      <div class="fl reveal"><span class="tape"></span><img src="https://delicious-spy.com/wp-content/uploads/2026/10/20261025_リスペクト89-19-scaled.jpg" alt="RESPECT 89-19 Vol.1 フライヤー" loading="lazy" onerror="this.src='https://delicious-spy.com/wp-content/uploads/2026/08/161113.jpg'"></div>
+      <div class="reveal">
+        <h3>RESPECT<br><i>89-19</i></h3>
+        <p class="lead">平成の音楽にリスペクトを込めた、でりすぱのコラボ企画。（※紹介文は仮）</p>
+        <div class="vol">
+          <div><b>Vol.1</b>2026.10.25 SUN ／ navey floor AKASAKA<span class="full">満員御礼</span></div>
+          <div><b>Vol.2</b>開催情報は、このページでお知らせ（仮）</div>
+        </div>
+        <a class="btn wh" href="#schedule">ライブ情報へ ▶</a>
+        <p class="note-s">※ 企画の説明文・Vol.2 の枠は、実際の内容に合わせて差し替えます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== No.05 NEWS ===== -->
+<section class="sec" id="news">
+  <div class="wrap">
+    <div class="mh"><span class="no slam" style="--c:var(--cy)">No.05</span><h2 class="slam r">ニュース<mark>短信</mark></h2><p class="kick reveal">編集部に届いた、ほやほやのおしらせ。</p><span class="pn">P.14</span></div>
+    <div class="nl reveal">
+      <a href="#live"><span class="i">01</span><time>2026.12.12</time><span><span class="new">NEW</span><b>FIFTEEN OVER TEN</b> チケット予約受付中（navey floor AKASAKA）</span></a>
+      <a href="#music"><span class="i">02</span><time>2026.08.15</time><span><b>3rd Single「スタートライン」</b> リリース</span></a>
+      <a href="#schedule"><span class="i">03</span><time>2027.03.13</time><span><b>2nd ANNIVERSARY Fan Meeting</b> @西川口Galaxy（詳細は続報）</span></a>
+      <a href="#respect"><span class="i">04</span><time>2026.10.25</time><span><b>RESPECT 89-19 Vol.1</b> 満員御礼でした！</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== No.06 SCHEDULE ===== -->
+<section class="sec" id="schedule" style="padding-top:30px">
+  <div class="wrap">
+    <div class="mh"><span class="no slam" style="--c:var(--ye)">No.06</span><h2 class="slam r">ライブ情報<br><mark>INFORMATION</mark></h2><span class="pn">P.15</span></div>
+    <div class="tabs reveal"><button class="tab on" data-tab="up">これから</button><button class="tab" data-tab="past">これまで</button></div>
+    <div class="rows reveal" id="rowsUp">
+      <a class="row" href="#live"><div class="dt">12.12<small>2026 SAT</small></div><div><h4>FIFTEEN OVER TEN</h4><div class="vn">@navey floor AKASAKA</div></div><div class="go">予約 ▶</div></a>
+      <a class="row" href="#"><div class="dt">03.13<small>2027 SAT</small></div><div><h4>2nd ANNIVERSARY Fan Meeting</h4><div class="vn">@西川口Galaxy ／ 詳細は続報をお待ちください</div></div><div class="go" style="background:var(--cy)">INFO ▶</div></a>
+    </div>
+    <div class="rows hide" id="rowsPast">
+      <a class="row past" href="#"><div class="dt">11.15<small>2026 SUN</small></div><div><h4>Synesthesia Canvas Vol.1 KASHIWA THUMBUP PRE</h4><div class="vn">@柏ThumbUp</div></div><div class="done">終了</div></a>
+      <a class="row past" href="#respect"><div class="dt">10.25<small>2026 SUN</small></div><div><h4>RESPECT 89-19 Vol.1<span class="full">満員御礼</span></h4><div class="vn">@navey floor AKASAKA</div></div><div class="done">終了</div></a>
+    </div>
+    <div class="more-w"><a class="btn ye" href="#">ライブ情報をすべて見る ▶</a></div>
+  </div>
+</section>
+
+<!-- ===== No.07 LINKS ===== -->
+<section class="sec" id="sns" style="padding-top:34px">
+  <div class="wrap">
+    <div class="mh"><span class="no slam">No.07</span><h2 class="slam r">おたより<mark>コーナー</mark></h2><p class="kick reveal">感想もリクエストも、編集部（でりすぱ）まで。</p><span class="pn">P.16</span></div>
+    <div class="links reveal">
+      <a href="https://www.youtube.com/@DELICIOUS-SPY" target="_blank" rel="noopener" style="--bg:var(--mg);--r:-1deg"><b>YouTube</b><small>ライブ映像・MV</small></a>
+      <a href="https://x.com/DeliciousSPY49" target="_blank" rel="noopener" style="--bg:var(--ink);--r:1deg"><b>X</b><small>最新情報</small></a>
+      <a href="https://www.instagram.com/delicious_spy2025/" target="_blank" rel="noopener" style="--bg:var(--cy);--r:-1deg"><b>Instagram</b><small>写真・ストーリー</small></a>
+      <a href="https://giggs.eggs.mu/artist/5a631a2fd07a11f080340a" target="_blank" rel="noopener" style="--bg:var(--ye);--fg:var(--ink);--r:1deg"><b>eggs</b><small>楽曲ページ</small></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="next-issue"><span class="t">NEXT ISSUE 次号予告</span><b>2nd ANNIVERSARY Fan Meeting</b><small>2027.03.13 SAT ／ 西川口Galaxy ／ 詳細は続報をお待ちください</small></div>
+  <div class="lg">DELICIOUS<span class="footer-mg">×</span>SPY</div>
+  <p class="colo">発行：DELICIOUS×SPY ／ © DELICIOUS×SPY / ART of SOUND entertainment.JAPAN<br>※ リニューアル案のモックです（誌面はすべて仮）</p>
+</footer>
+<div class="sticky" id="sticky"><div class="t"><b>12.12 SAT AKASAKA</b>ADV ¥3,500 ／ 学生 ¥2,000</div><a class="btn" href="https://forms.gle/2fsgobsVGWfqhfrN8" target="_blank" rel="noopener">予約</a></div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(/[?&]clean/.test(location.search))root.classList.add('clean');
+  addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA/.test(e.target.tagName))root.classList.toggle('clean')});
+  const dr=$('#drawer');$('#burger').onclick=()=>dr.classList.toggle('open');$$('#drawer a').forEach(a=>a.onclick=()=>dr.classList.remove('open'));
+
+  /* ===== 音 ===== */
+  let ctx;const ac=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
+  function tone(f,type,dur,vol){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.value=f;const t=c.currentTime,d=dur||.25;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.07,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start();o.stop(t+d+.05)}catch(e){}}
+  function paper(){try{const c=ac(),len=Math.floor(c.sampleRate*.3),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++){const t=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-t,1.6)*(.45+.55*Math.pow(Math.sin(t*26),2))}
+    const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1600;const g=c.createGain();g.gain.value=.22;s.connect(f).connect(g).connect(c.destination);s.start()}catch(e){}}
+
+  /* ===== 付録 楽譜 ===== */
+  const staff=$('#staff'),NC=['#FF2E88','#00B7FF','#151515','#FFD400','#FF2E88'];
+  for(let i=0;i<5;i++){const l=document.createElement('div');l.className='line';l.style.top=(16+i*17)+'%';staff.appendChild(l)}
+  [[15,84,261.6],[25,67,329.6],[35,50,392],[45,67,329.6],[55,33,523.3],[65,50,392],[75,33,440],[85,16,587.3]].forEach((n,i)=>{
+    const b=document.createElement('button');b.className='note';b.setAttribute('aria-label','音符'+(i+1));b.style.left=n[0]+'%';b.style.top=n[1]+'%';b.style.setProperty('--c',NC[i%NC.length]);
+    b.onclick=e=>{e.stopPropagation();tone(n[2],'triangle',.35,.08);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};staff.appendChild(b)});
+
+  /* ===== カウントダウン ===== */
+  const target=new Date('2026-12-12T17:15:00+09:00'),pad=n=>String(n).padStart(2,'0'),set=(k,v)=>{const el=$('#cd'+k);if(el)el.textContent=v};
+  function tick(){let d=target-new Date();
+    if(d<=0){['D','H','M','S'].forEach(k=>set(k,'00'));$('#cdLabel').textContent='LIVE DAY!';return}
+    const days=Math.floor(d/864e5);d%=864e5;const h=Math.floor(d/36e5);d%=36e5;set('D',pad(days));set('H',pad(h));set('M',pad(Math.floor(d/6e4)));set('S',pad(Math.floor(d%6e4/1e3)))}
+  tick();setInterval(tick,1000);
+
+  /* ===== 帯 ===== */
+  const words=['いまだ、青春。','NEW LIVE 12.12 AKASAKA','今月の特集：メンバー4人','AGE IS JUST A NUMBER','美食諜報員','3rd Single「スタートライン」','RESPECT 89-19 満員御礼'];
+  const mq=words.map(w=>`<span>${w}<i>★</i></span>`).join('');$('#mq').innerHTML=mq+mq+mq+mq;
+
+  /* ===== 表紙をめくる ===== */
+  const cover=$('#hero');let flipping=false;
+  function peel(){
+    if(flipping)return;const toc=$('#toc');
+    if(reduce){toc.scrollIntoView({behavior:'auto'});return}
+    flipping=true;paper();cover.classList.add('flip');
+    setTimeout(()=>{scrollTo({top:toc.getBoundingClientRect().top+scrollY-52,behavior:'instant'});cover.classList.remove('flip');flipping=false},780);
+  }
+  $('#dogear').onclick=peel;
+
+  /* ===== メンバー特集（フリップブック） ===== */
+  const U='https://delicious-spy.com/wp-content/uploads/';
+  const MEM=[
+    {name:'池田 華桜',en:'KAOU IKEDA',part:'Vo.',c:'#FF2E88',photos:[U+'2025/06/IMG_5812.jpg',U+'2025/06/566248715737105016.jpg',null]},
+    {name:'富井 龍介',en:'RYUSUKE TOMII',part:'Gt.',c:'#00B7FF',photos:[U+'2025/06/img_2106-2.jpg',U+'2025/06/566241669138874936.jpg',null]},
+    {name:'HIRO',en:'HIRO',part:'Ba.',c:'#e6b800',photos:[U+'2025/06/%E3%81%B2%E3%82%8D%E3%82%86%E3%81%8D.jpg',U+'2025/06/566539700844888160.jpg',null]},
+    {name:'HiKaRu',en:'HIKARU',part:'Dr.',c:'#FF2E88',photos:[U+'2025/08/HiKaRu%E3%82%A2%E3%83%BC%E3%83%86%E3%82%A3%E3%82%B9%E3%83%88%E5%86%99%E7%9C%9FGemRockJam.png',U+'2025/06/IMG_3341-1.jpg',null]}
+  ];
+  const media=(m,k)=>m.photos[k]?`<img src="${m.photos[k]}" alt="${m.name} ${k+1}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph3',innerHTML:'PHOTO ${k+1}<small>準備中</small>'}))">`
+    :`<div class="ph3"><span>PHOTO 3<small>撮影予定（仮）</small></span></div>`;
+  const book=$('#book'),chips=$('#chips');let cur=0,busy=false;
+  MEM.forEach((m,i)=>{
+    const pg=document.createElement('article');pg.className='mpage'+(i?'':' on');pg.style.setProperty('--c',m.c);
+    pg.innerHTML=`<div class="lp"><div class="main">${media(m,0)}</div>
+        <div class="ths">${[0,1,2].map(k=>`<button class="${k?'':'on'}" data-k="${k}" aria-label="写真${k+1}">${media(m,k)}</button>`).join('')}</div>
+        <div class="hint">▲ 小さな写真をタップで、大きく見られるよ（3枚）</div></div>
+      <div class="rp"><span class="big-no">0${i+1}</span><span class="part-chip">${m.part}</span><h3>${m.name}</h3><div class="en">${m.en}</div>
+        <dl class="prof"><div><dt>担当</dt><dd>${m.part}</dd></div><div><dt>誕生日</dt><dd>（仮）</dd></div><div><dt>好きなもの</dt><dd>（仮）</dd></div></dl>
+        <div class="bubble">「ライブで、待ってます！」<small>※ コメントは取材後に差し替え（仮）</small></div>
+        <p style="margin-top:16px"><a class="link" href="#">PROFILE ▶</a></p></div>`;
+    const main=pg.querySelector('.main'),ths=[...pg.querySelectorAll('.ths button')];
+    ths.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;main.innerHTML=media(m,k);ths.forEach(x=>x.classList.toggle('on',x===b));tone(520+k*140,'triangle',.1,.05)});
+    book.appendChild(pg);
+    const ch=document.createElement('button');ch.className=i?'':'on';ch.innerHTML=`<b>0${i+1}</b>${m.name}`;ch.onclick=()=>go(i);chips.appendChild(ch);
+  });
+  function go(n){
+    if(busy||n===cur)return;busy=true;const pages=$$('.mpage'),a=pages[cur],b=pages[n];paper();
+    if(reduce){a.classList.remove('on');b.classList.add('on');done(n);return}
+    a.classList.add('leave');b.classList.add('on','enter');
+    setTimeout(()=>{a.classList.remove('on','leave');b.classList.remove('enter');done(n)},540);
+  }
+  function done(n){cur=n;busy=false;$$('#chips button').forEach((c,i)=>c.classList.toggle('on',i===n));$('#pgn').textContent=pad(n+1)+' / 04'}
+  $('#nextP').onclick=()=>go((cur+1)%4);$('#prevP').onclick=()=>go((cur+3)%4);
+
+  /* ===== 綴じ込みハガキ ===== */
+  $('#sendBtn').addEventListener('click',()=>{$('#postcard').classList.add('sent');[659.3,784,988,1319].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',.18,.07),i*90))});
+
+  /* ===== 日程タブ／表示演出／固定バー ===== */
+  $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    $('#rowsUp').classList.toggle('hide',t.dataset.tab!=='up');$('#rowsPast').classList.toggle('hide',t.dataset.tab!=='past')});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  $$('.reveal,.slam').forEach(el=>io.observe(el));
+  const sticky=$('#sticky'),upd=()=>sticky.classList.toggle('show',sticky.dataset.hero==='0'&&sticky.dataset.next!=='1');
+  new IntersectionObserver(es=>{es.forEach(e=>sticky.dataset.hero=e.isIntersecting?'1':'0');upd()}).observe($('#hero'));
+  new IntersectionObserver(es=>{es.forEach(e=>sticky.dataset.next=e.isIntersecting?'1':'0');upd()},{threshold:.3}).observe($('#postcard'));
+})();
+</script>
+</body>
+</html>
