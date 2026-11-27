@@ -3,89 +3,312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DELICIOUS×SPY HP刷新 トンマナ5案（同一TOP比較）</title>
+<title>DELICIOUS×SPY HP刷新 モック一覧</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f4f4f6;color:#17181c;line-height:1.7;padding:36px 20px 80px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f4f4f6;color:#17181c;line-height:1.7;padding:36px 16px 80px}
 .w{max-width:1100px;margin:0 auto}
 h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.3}
 .lead{margin:10px 0 20px;color:#555}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-.btns a{background:#17181c;color:#fff;text-decoration:none;padding:10px 20px;border-radius:99px;font-weight:700;font-size:.92rem}
-.btns a.s{background:#fff;color:#17181c;border:1px solid #ccc}
-.box{background:#fff;border:1px solid #e0e0e4;border-radius:14px;padding:18px 22px;margin-bottom:26px}
-.box h2{font-size:1rem;margin-bottom:8px}
-.box ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 24px;padding-left:1.2em;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+code{background:#e8e8ec;border-radius:4px;padding:0 4px;font-size:.9em}
+
+/* タブ */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;position:sticky;top:0;z-index:5;background:#f4f4f6;padding:10px 0}
+.tabs button{font:inherit;font-size:.9rem;font-weight:700;border:1px solid #ccc;background:#fff;color:#17181c;padding:8px 16px;border-radius:99px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:#17181c;color:#fff;border-color:#17181c}
+.tabs button small{font-weight:400;opacity:.7;margin-left:4px}
+
+.sec{margin-bottom:44px}
+.sec[hidden]{display:none}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:6px}
+.sec-h h2{font-size:1.3rem}
+.sec-h .tag{font-size:.75rem;font-weight:700;background:#ffe600;border-radius:6px;padding:1px 8px}
+.sec-h .tag.old{background:#e0e0e4;color:#555}
+.sec-h a{font-size:.85rem;color:#17181c}
+.sec > p{color:#555;font-size:.9rem;margin-bottom:14px}
+
+.box{background:#fff;border:1px solid #e0e0e4;border-radius:14px;padding:14px 20px;margin-bottom:16px}
+.box summary{font-weight:700;cursor:pointer;font-size:.95rem}
+.box h3{font-size:.95rem;margin:12px 0 6px}
+.box ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 24px;padding-left:1.2em;font-size:.88rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .card{background:#fff;border:1px solid #e0e0e4;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.card .th{height:200px;border-bottom:1px solid #e0e0e4;overflow:hidden;position:relative;background:#222}
-.card .th iframe{width:1280px;height:820px;border:0;transform:scale(.3);transform-origin:0 0;pointer-events:none}
-.card .b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card h3{display:flex;gap:10px;align-items:baseline;font-size:1.1rem}
-.card h3 b{background:#17181c;color:#fff;border-radius:8px;padding:0 10px}
-.card p{font-size:.88rem;color:#444}
-.card dl{font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px}
+.th{display:block;width:100%;border:0;padding:0;cursor:pointer;height:200px;border-bottom:1px solid #e0e0e4;overflow:hidden;position:relative;background:#222}
+.grid.sm .th{height:150px}
+.th iframe{width:1280px;height:820px;border:0;transform:scale(.3);transform-origin:0 0;pointer-events:none}
+.grid.sm .th iframe{transform:scale(.22)}
+.th::after{content:"▶ ここで見る";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(23,24,28,.55);color:#fff;font-weight:700;opacity:0;transition:opacity .15s}
+.th:hover::after,.th:focus-visible::after{opacity:1}
+.card .b{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{display:flex;gap:10px;align-items:baseline;font-size:1.05rem;line-height:1.4}
+.card h3 b{background:#17181c;color:#fff;border-radius:8px;padding:0 9px;flex:none}
+.card p{font-size:.86rem;color:#444}
+.card dl{font-size:.8rem;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px}
 .card dt{font-weight:700;color:#777}
-.card a.go{margin-top:auto;align-self:flex-start;background:#17181c;color:#fff;text-decoration:none;padding:8px 18px;border-radius:99px;font-size:.88rem;font-weight:700}
-.note{font-size:.84rem;color:#666;margin-top:26px}
+.acts{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.acts button,.acts a{font:inherit;font-size:.84rem;font-weight:700;border-radius:99px;padding:7px 16px;text-decoration:none;cursor:pointer}
+.acts button{background:#17181c;color:#fff;border:1px solid #17181c}
+.acts a{background:#fff;color:#17181c;border:1px solid #ccc}
+.note{font-size:.84rem;color:#666;margin-top:10px}
+
+/* ビューア */
+.vw{position:fixed;inset:0;z-index:100;background:#2a2b30;display:flex;flex-direction:column}
+.vw[hidden]{display:none}
+.vb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#17181c;color:#fff}
+.vb select{font:inherit;font-size:.9rem;max-width:min(520px,100%);flex:1 1 220px;padding:6px 8px;border-radius:8px;border:0}
+.vb button,.vb a{font:inherit;font-size:.85rem;font-weight:700;background:#33343a;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.vb button:hover,.vb a:hover{background:#4a4b52}
+.vb .dev button[aria-pressed="true"]{background:#ffe600;color:#17181c}
+.vb .dev{display:flex;gap:4px}
+.vb .pos{font-size:.8rem;opacity:.7;white-space:nowrap}
+.vb .sp{flex:1}
+.vs{flex:1;display:flex;justify-content:center;overflow:auto;min-height:0}
+.vs iframe{border:0;background:#fff;width:100%;height:100%}
+.vs.sp iframe{width:390px;max-width:100%;height:100%;box-shadow:0 0 0 1px #000,0 10px 40px rgba(0,0,0,.5)}
+@media (max-width:640px){.vb .dev,.vb .pos{display:none}}
 </style>
 </head>
 <body>
 <div class="w">
-  <h1>DELICIOUS×SPY HP刷新<br>トンマナ5案（同一TOP・比較用モック）</h1>
-  <p class="lead">5案とも<b>構成・文言・順序・機能は完全に同じ</b>。違うのは「見た目（トンマナ）」と、ヒーロー右側のビジュアル／ギミックだけです。</p>
-  <div class="btns"><a href="compare.html">▶ 5案を並べて比較（スクロール同期）</a><a class="s" href="A_neo_y2k_chrome.html">A</a><a class="s" href="B_live_flyer.html">B</a><a class="s" href="C_gadget_ui.html">C</a><a class="s" href="D_pop_magazine.html">D</a><a class="s" href="E_quiet_heisei.html">E</a></div>
+  <h1>DELICIOUS×SPY HP刷新<br>モック一覧</h1>
+  <p class="lead">これまでに作ったモックをここにまとめました。サムネイルか「ここで見る」を押すと、このページ内で開きます。開いた画面の上のバーで、ほかのモックへの切り替え・前後への移動（<b>← →</b> キー）・PC／スマホ幅の切り替えができます。</p>
 
-  <div class="box">
-    <h2>共通のTOP構成（5案とも同一）</h2>
-    <ul>
-      <li>① ヘッダー（SOUND / LIVE / MEMBER / SCHEDULE / SNS ＋ 予約するボタン）</li>
-      <li>② ヒーロー：キャッチ ＋ <b>NEXT LIVE カード（日時・会場・料金・残り時間・予約ボタン）</b> ＋ ビジュアル</li>
-      <li>③ ティッカー（流れる帯）</li>
-      <li>④ 01 REAL SOUND「全部、生演奏。」＋ ライブ写真3枚</li>
-      <li>⑤ 02 NEXT LIVE：フライヤー ＋ 残り時間 ／ <b>かんたん予約（券種→人数→合計→フォームへ）</b> ＋ FAQ</li>
-      <li>⑥ 03 MEMBER：4人 × <b>写真3枚ずつ</b>（タップ／スワイプ）</li>
-      <li>⑦ 04 SCHEDULE（これから／これまで）</li>
-      <li>⑧ 05 FOLLOW（YouTube / X / Instagram / eggs）→ フッター</li>
-      <li>＋ 追従「予約する」バー（スクロールで出現）</li>
-    </ul>
-  </div>
-  <div class="box">
-    <h2>予約しやすい仕組み（5案共通）</h2>
-    <ul>
-      <li>ヒーローにいきなり NEXT LIVE ＋ 予約ボタン</li>
-      <li>券種・人数を選ぶと当日の支払い目安を自動計算</li>
-      <li>「予約内容をコピー」→ フォームに貼るだけ</li>
-      <li>「カレンダーに入れる」（.ics 保存）</li>
-      <li>「友達を誘う」（LINE / X / URLコピー）</li>
-      <li>スクロール中も追従する予約バー</li>
-      <li>「はじめての人」向けFAQ</li>
-    </ul>
-  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="secs"></div>
 
-  <div class="grid">
-    <div class="card"><div class="th"><iframe src="A_neo_y2k_chrome.html?static&clean" loading="lazy"></iframe></div><div class="b">
-      <h3><b>A</b>Neo Y2K Chrome</h3><p>黒×クローム×ホログラム。2000年前後の“未来感”を現代の洗練で。</p>
-      <dl><dt>ギミック</dt><dd>回るホロCD（タップで曲名が出て音が鳴る）／ 割れるシャボン玉 ／ ロゴのクローム反射 ／ 3Dチルト</dd><dt>強み</dt><dd>Y2Kの記号性がいちばん強い。SNS映え</dd><dt>注意</dt><dd>デジタルアーティスト寄りに見える。生感は写真で補う</dd></dl>
-      <a class="go" href="A_neo_y2k_chrome.html">Aを見る →</a></div></div>
-    <div class="card"><div class="th"><iframe src="B_live_flyer.html?static&clean" loading="lazy"></iframe></div><div class="b">
-      <h3><b>B</b>Live House 90s Flyer</h3><p>紙×墨×蛍光イエロー×赤。ライブハウスの壁に貼られたフライヤー/ZINE。</p>
-      <dl><dt>ギミック</dt><dd>半券をちぎって予約へ ／ 写真・ステッカーをドラッグ ／ 余白タップでスタンプ ／ 白黒コピー写真が色づく</dd><dt>強み</dt><dd>「生演奏・ライブ」に最も直結。ライブに行く気になる</dd><dt>注意</dt><dd>雑多に見えやすい。グリッドと余白で整理が必要</dd></dl>
-      <a class="go" href="B_live_flyer.html">Bを見る →</a></div></div>
-    <div class="card"><div class="th"><iframe src="C_gadget_ui.html?static&clean" loading="lazy"></iframe></div><div class="b">
-      <h3><b>C</b>Y2K Gadget UI</h3><p>ガラケー・初期PCのウィンドウ・スケルトンカラー。平成の“道具”を洗練して。</p>
-      <dl><dt>ギミック</dt><dd>開くガラケー（キーで着メロ試聴／発信キーで予約へ）／ 新着メール風カード ／ ウィンドウUI ／ 受信BOX風スケジュール</dd><dt>強み</dt><dd>同世代が「あった！」と話題にしやすい。遊び心</dd><dt>注意</dt><dd>ネタ感が強いと実力が伝わりにくい。ライブ写真は大きく見せる</dd></dl>
-      <a class="go" href="C_gadget_ui.html">Cを見る →</a></div></div>
-    <div class="card"><div class="th"><iframe src="D_pop_magazine.html?static&clean" loading="lazy"></iframe></div><div class="b">
-      <h3><b>D</b>Heisei Pop Magazine</h3><p>平成の音楽誌・ファッション誌の誌面。ビビッドな原色、特集ページ。</p>
-      <dl><dt>ギミック</dt><dd>表紙ヒーロー ／ タップで「今日の運勢」（ラッキー曲＆メンバー）／ 右下をめくると予約 ／ 応募ハガキ風フォーム</dd><dt>強み</dt><dd>情報整理がしやすく、明るく親しみやすい。幅広い世代に届く</dd><dt>注意</dt><dd>更新ごとに誌面を作り込む運用負荷</dd></dl>
-      <a class="go" href="D_pop_magazine.html">Dを見る →</a></div></div>
-    <div class="card"><div class="th"><iframe src="E_quiet_heisei.html?static&clean" loading="lazy"></iframe></div><div class="b">
-      <h3><b>E</b>Quiet Heisei</h3><p>平成を声高に言わず、色と質感で。フィルム写真・ビデオテープの記憶。</p>
-      <dl><dt>ギミック</dt><dd>客席のスポットライトが写真を照らす ／ ビデオテープ再生・一時停止＋VHSのOSD ／ スクロールでトラッキングノイズ ／ フィルムグレイン</dd><dt>強み</dt><dd>30〜50代にも違和感なし。実力派バンドの信頼感</dd><dt>注意</dt><dd>「Y2K・平成」の記号性が弱め。ほかのバンドと似やすい</dd></dl>
-      <a class="go" href="E_quiet_heisei.html">Eを見る →</a></div></div>
-  </div>
-  <p class="note">※ 各ページで <b>H</b> キー（または URL末尾 <code>?clean</code>）でモック用ナビを非表示。<code>?static</code> でスクロール演出を無効化。<br>※ 回答文・「当日お支払い」文言・メンバー3枚目の写真などは仮です。画像は delicious-spy.com のものを直接参照しています。</p>
+  <p class="note">※ 各モックで <b>H</b> キー（または URL末尾 <code>?clean</code>）を使うとモック用ナビが消えます。<code>?static</code> を付けるとスクロール演出が止まります（v1 など古い案は非対応）。<br>※ 回答文・「当日お支払い」文言・メンバー3枚目の写真などは仮です。画像は delicious-spy.com のものを直接参照しています。</p>
 </div>
+
+<div class="vw" id="vw" hidden>
+  <div class="vb">
+    <button type="button" id="vClose" title="一覧に戻る（Esc）">✕ 一覧</button>
+    <button type="button" id="vPrev" title="前へ（←）">◀</button>
+    <select id="vSel" aria-label="モックを選ぶ"></select>
+    <button type="button" id="vNext" title="次へ（→）">▶</button>
+    <span class="pos" id="vPos"></span>
+    <span class="sp"></span>
+    <span class="dev"><button type="button" data-dev="pc" aria-pressed="true">PC</button><button type="button" data-dev="sp" aria-pressed="false">スマホ</button></span>
+    <a id="vOpen" target="_blank" rel="noopener">別タブ ↗</a>
+  </div>
+  <div class="vs" id="vs"><iframe id="vFrame" title="モック"></iframe></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- モック一覧（ここに足せば一覧とビューアの両方に出ます） ---------- */
+  const GROUPS = [
+    {
+      id: 'tonmana', label: 'トンマナ4案', sub: '最新', tag: '最新',
+      lead: '蛍光 × 黒ボード × ビレバン。4案とも構成・文言・予約機能は同じで、違うのは見た目（色・書体・装飾）とヒーローの遊びだけ。1が一番派手で、4が一番大人っぽい案です。',
+      links: [['キーワード相性表・おすすめの組み合わせ', '../tonmana/index.html']],
+      items: [
+        { key: '1', name: 'ビレバンPOP', en: 'VV POP BOARD', file: '../tonmana/1_vv_pop.html',
+          desc: '黒ボードに蛍光紙の手書きPOPがたくさん貼ってある売り場のイメージ。',
+          dl: [['遊び', '画鋲で留めたPOPが揺れる ／ 試聴機POP（曲名タップで音が鳴る）／ 空きをタップすると値札シール'], ['強み', '「ビレバン・蛍光・黒ボード」がそのまま伝わる'], ['注意', '情報が多いとごちゃごちゃして見える']] },
+        { key: '2', name: '蛍光チョーク', en: 'NEON CHALK BOARD', file: '../tonmana/2_neon_chalk.html',
+          desc: 'ライブハウス入口の黒板に、蛍光マーカーで書いたお知らせのイメージ。',
+          dl: [['遊び', 'ヒーローの黒板に指で落書き（蛍光ペン4色）／ 文字がにじんで光る'], ['強み', '黒ボード×蛍光がいちばん素直に出る。かわいいのに大人っぽい'], ['注意', '丸文字は長文だと読みにくい。見出しだけに使う']] },
+        { key: '3', name: '平成デコ', en: 'HEISEI DECO', file: '../tonmana/3_heisei_deco.html',
+          desc: '黒い台紙にプリクラ・プリ帳・デコ電のキラキラを重ねたイメージ。',
+          dl: [['遊び', 'プリクラシートにデコスタンプ ／ カーソルの後にキラキラ ／ ガラケーメール風の文字'], ['強み', '30〜40代の「なつかしい！」が一番強い'], ['注意', 'かわいさが前に出すぎて「実力派」が伝わりにくい']] },
+        { key: '4', name: '大人の蛍光', en: 'FLUORO PRO', file: '../tonmana/4_fluoro_pro.html',
+          desc: '黒と蛍光イエローの2色だけ。ライブ写真を大きく、太い書体で「実力派」を先に見せる。',
+          dl: [['遊び', 'スクロールで蛍光マーカー ／ 写真にスポットライト ／ REC表示'], ['強み', '40〜50代や対バン・ブッキング担当にも安心感'], ['注意', '「ポップでキュート」「Y2K」は弱め']] }
+      ]
+    },
+    {
+      id: 'direction', label: '方向性5案', sub: 'A–E',
+      lead: '5案とも構成・文言・順序・機能は完全に同じ。違うのは「見た目（トンマナ）」と、ヒーロー右側のビジュアル／ギミックだけです。',
+      links: [['5案を並べて比較（スクロール同期）', 'compare.html']],
+      detail: true,
+      items: [
+        { key: 'A', name: 'Neo Y2K Chrome', file: 'A_neo_y2k_chrome.html',
+          desc: '黒×クローム×ホログラム。2000年前後の“未来感”を現代の洗練で。',
+          dl: [['ギミック', '回るホロCD（タップで曲名と音）／ 割れるシャボン玉 ／ ロゴのクローム反射 ／ 3Dチルト'], ['強み', 'Y2Kの記号性がいちばん強い。SNS映え'], ['注意', 'デジタルアーティスト寄りに見える。生感は写真で補う']] },
+        { key: 'B', name: 'Live House 90s Flyer', file: 'B_live_flyer.html',
+          desc: '紙×墨×蛍光イエロー×赤。ライブハウスの壁に貼られたフライヤー/ZINE。',
+          dl: [['ギミック', '半券をちぎって予約へ ／ 写真・ステッカーをドラッグ ／ 余白タップでスタンプ ／ 白黒コピー写真が色づく'], ['強み', '「生演奏・ライブ」に最も直結'], ['注意', '雑多に見えやすい。グリッドと余白で整理が必要']] },
+        { key: 'C', name: 'Y2K Gadget UI', file: 'C_gadget_ui.html',
+          desc: 'ガラケー・初期PCのウィンドウ・スケルトンカラー。平成の“道具”を洗練して。',
+          dl: [['ギミック', '開くガラケー（着メロ試聴／発信キーで予約）／ 新着メール風カード ／ ウィンドウUI ／ 受信BOX風スケジュール'], ['強み', '同世代が「あった！」と話題にしやすい'], ['注意', 'ネタ感が強いと実力が伝わりにくい']] },
+        { key: 'D', name: 'Heisei Pop Magazine', file: 'D_pop_magazine.html',
+          desc: '平成の音楽誌・ファッション誌の誌面。ビビッドな原色、特集ページ。',
+          dl: [['ギミック', '表紙ヒーロー ／ タップで「今日の運勢」／ 右下をめくると予約 ／ 応募ハガキ風フォーム'], ['強み', '情報整理がしやすく、幅広い世代に届く'], ['注意', '更新ごとに誌面を作り込む運用負荷']] },
+        { key: 'E', name: 'Quiet Heisei', file: 'E_quiet_heisei.html',
+          desc: '平成を声高に言わず、色と質感で。フィルム写真・ビデオテープの記憶。',
+          dl: [['ギミック', '客席のスポットライト ／ ビデオテープ再生・一時停止＋VHSのOSD ／ トラッキングノイズ ／ フィルムグレイン'], ['強み', '30〜50代にも違和感なし。実力派の信頼感'], ['注意', '「Y2K・平成」の記号性が弱め']] }
+      ]
+    },
+    {
+      id: 'top', label: 'TOP案 v1–v12', sub: '初期', tag: '過去案', old: true, small: true,
+      lead: '方向性を固める前に作ったTOPリニューアル案。v8〜v12 は方向性5案（A〜E）の元になった版です。',
+      items: [
+        { key: 'v1', name: '初版', file: '../top_renewal_mock.html' },
+        { key: 'v2', name: 'v2', file: '../top_renewal_mock_v2.html' },
+        { key: 'v3', name: 'Y2K × ビレバン風', file: '../top_renewal_mock_v3.html' },
+        { key: 'v4', name: '放課後フィルム', file: '../top_renewal_mock_v4.html' },
+        { key: 'v5', name: '平成レトロ', file: '../top_renewal_mock_v5.html' },
+        { key: 'v6', name: 'ZINE×蛍光マーカー', file: '../top_renewal_mock_v6.html' },
+        { key: 'v7', name: 'ピンク×墨・フライヤー', file: '../top_renewal_mock_v7.html' },
+        { key: 'v8', name: 'Neo Y2K Chrome', file: '../top_renewal_mock_v8.html', desc: '→ 方向性A' },
+        { key: 'v9', name: 'Live House 90s Flyer', file: '../top_renewal_mock_v9.html', desc: '→ 方向性B' },
+        { key: 'v10', name: 'Y2K Gadget UI', file: '../top_renewal_mock_v10.html', desc: '→ 方向性C' },
+        { key: 'v11', name: 'Heisei Pop Magazine', file: '../top_renewal_mock_v11.html', desc: '→ 方向性D' },
+        { key: 'v12', name: 'Quiet Heisei', file: '../top_renewal_mock_v12.html', desc: '→ 方向性E' }
+      ]
+    }
+  ];
+
+  const DIRECTION_DETAIL = `
+    <details class="box"><summary>共通のTOP構成・予約しやすい仕組み（5案共通）</summary>
+      <h3>共通のTOP構成</h3>
+      <ul>
+        <li>① ヘッダー（SOUND / LIVE / MEMBER / SCHEDULE / SNS ＋ 予約するボタン）</li>
+        <li>② ヒーロー：キャッチ ＋ <b>NEXT LIVE カード（日時・会場・料金・残り時間・予約ボタン）</b> ＋ ビジュアル</li>
+        <li>③ ティッカー（流れる帯）</li>
+        <li>④ 01 REAL SOUND「全部、生演奏。」＋ ライブ写真3枚</li>
+        <li>⑤ 02 NEXT LIVE：フライヤー ＋ 残り時間 ／ <b>かんたん予約（券種→人数→合計→フォームへ）</b> ＋ FAQ</li>
+        <li>⑥ 03 MEMBER：4人 × <b>写真3枚ずつ</b>（タップ／スワイプ）</li>
+        <li>⑦ 04 SCHEDULE（これから／これまで）</li>
+        <li>⑧ 05 FOLLOW（YouTube / X / Instagram / eggs）→ フッター</li>
+        <li>＋ 追従「予約する」バー（スクロールで出現）</li>
+      </ul>
+      <h3>予約しやすい仕組み</h3>
+      <ul>
+        <li>ヒーローにいきなり NEXT LIVE ＋ 予約ボタン</li>
+        <li>券種・人数を選ぶと当日の支払い目安を自動計算</li>
+        <li>「予約内容をコピー」→ フォームに貼るだけ</li>
+        <li>「カレンダーに入れる」（.ics 保存）</li>
+        <li>「友達を誘う」（LINE / X / URLコピー）</li>
+        <li>スクロール中も追従する予約バー</li>
+        <li>「はじめての人」向けFAQ</li>
+      </ul>
+    </details>`;
+
+  /* ---------- 平らなリスト ---------- */
+  const ALL = [];
+  GROUPS.forEach(g => g.items.forEach(it => { it.group = g; it.id = g.id + '/' + it.key; ALL.push(it); }));
+  const titleOf = it => `${it.group.label}｜${it.key}${it.name && it.name !== it.key ? ' ' + it.name : ''}`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- 一覧を描画 ---------- */
+  const tabs = document.getElementById('tabs');
+  const secs = document.getElementById('secs');
+  const TAB_ALL = { id: 'all', label: 'すべて' };
+  [TAB_ALL, ...GROUPS].forEach(g => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = g.id;
+    b.innerHTML = esc(g.label) + (g.items ? `<small>${g.items.length}</small>` : '');
+    b.addEventListener('click', () => setTab(g.id));
+    tabs.appendChild(b);
+  });
+
+  secs.innerHTML = GROUPS.map(g => `
+    <section class="sec" data-sec="${g.id}">
+      <div class="sec-h"><h2>${esc(g.label)}</h2>${g.tag ? `<span class="tag${g.old ? ' old' : ''}">${esc(g.tag)}</span>` : ''}
+        ${(g.links || []).map(l => `<a href="${l[1]}">${esc(l[0])} →</a>`).join('')}</div>
+      <p>${esc(g.lead)}</p>
+      ${g.detail ? DIRECTION_DETAIL : ''}
+      <div class="grid${g.small ? ' sm' : ''}">
+        ${g.items.map(it => `
+          <div class="card">
+            <button type="button" class="th" data-open="${it.id}" aria-label="${esc(titleOf(it))} をここで見る"><iframe data-src="${it.file}?static&clean" loading="lazy" tabindex="-1" title="${esc(it.name)}"></iframe></button>
+            <div class="b">
+              <h3><b>${esc(it.key)}</b>${esc(it.name && it.name !== it.key ? it.name : '')}</h3>
+              ${it.en ? `<p style="font-size:.75rem;letter-spacing:.08em;color:#888;font-weight:700">${esc(it.en)}</p>` : ''}
+              ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
+              ${it.dl ? `<dl>${it.dl.map(d => `<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>` : ''}
+              <div class="acts"><button type="button" data-open="${it.id}">ここで見る</button><a href="${it.file}" target="_blank" rel="noopener">別タブ ↗</a></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </section>`).join('');
+
+  /* サムネは見えたら読み込む（30枚以上あるので） */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { const f = e.target; if (!f.src) f.src = f.dataset.src; io.unobserve(f); }
+  }), { rootMargin: '300px' });
+  function observeVisible() {
+    secs.querySelectorAll('.sec:not([hidden]) iframe[data-src]:not([src])').forEach(f => io.observe(f));
+  }
+
+  function setTab(id) {
+    tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    secs.querySelectorAll('.sec').forEach(s => { s.hidden = id !== 'all' && s.dataset.sec !== id; });
+    try { localStorage.setItem('ds-mock-tab', id); } catch (e) {}
+    observeVisible();
+  }
+  let initTab = 'all';
+  try { initTab = localStorage.getItem('ds-mock-tab') || 'all'; } catch (e) {}
+  if (![TAB_ALL, ...GROUPS].some(g => g.id === initTab)) initTab = 'all';
+  setTab(initTab);
+
+  /* ---------- ビューア ---------- */
+  const vw = document.getElementById('vw');
+  const vSel = document.getElementById('vSel');
+  const vFrame = document.getElementById('vFrame');
+  const vOpen = document.getElementById('vOpen');
+  const vPos = document.getElementById('vPos');
+  const vs = document.getElementById('vs');
+  let cur = -1;
+
+  vSel.innerHTML = GROUPS.map(g => `<optgroup label="${esc(g.label)}">${g.items.map(it => `<option value="${it.id}">${esc(it.key)}${it.name && it.name !== it.key ? ' ' + esc(it.name) : ''}</option>`).join('')}</optgroup>`).join('');
+
+  function show(id, push) {
+    const i = ALL.findIndex(it => it.id === id);
+    if (i < 0) return close(false);
+    cur = i;
+    const it = ALL[i];
+    vw.hidden = false;
+    document.body.style.overflow = 'hidden';
+    vSel.value = it.id;
+    vOpen.href = it.file;
+    vPos.textContent = `${i + 1} / ${ALL.length}`;
+    if (vFrame.getAttribute('src') !== it.file) vFrame.src = it.file;
+    document.title = titleOf(it) + ' ｜ DELICIOUS×SPY モック';
+    const h = '#view=' + encodeURIComponent(it.id);
+    if (push && location.hash !== h) history.pushState(null, '', h);
+    vFrame.focus();
+  }
+  function close(push) {
+    vw.hidden = true; cur = -1;
+    document.body.style.overflow = '';
+    vFrame.removeAttribute('src');
+    document.title = 'DELICIOUS×SPY HP刷新 モック一覧';
+    if (push && location.hash) history.pushState(null, '', location.pathname + location.search);
+  }
+  const step = d => { if (cur >= 0) show(ALL[(cur + d + ALL.length) % ALL.length].id, true); };
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (b) show(b.dataset.open, true);
+  });
+  vSel.addEventListener('change', () => show(vSel.value, true));
+  document.getElementById('vPrev').addEventListener('click', () => step(-1));
+  document.getElementById('vNext').addEventListener('click', () => step(1));
+  document.getElementById('vClose').addEventListener('click', () => close(true));
+  vw.querySelectorAll('[data-dev]').forEach(b => b.addEventListener('click', () => {
+    vw.querySelectorAll('[data-dev]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    vs.classList.toggle('sp', b.dataset.dev === 'sp');
+  }));
+  document.addEventListener('keydown', e => {
+    if (vw.hidden || e.target === vSel) return;
+    if (e.key === 'Escape') close(true);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
+  });
+
+  function fromHash() {
+    const m = location.hash.match(/^#view=(.+)$/);
+    if (m) show(decodeURIComponent(m[1]), false); else if (!vw.hidden) close(false);
+  }
+  window.addEventListener('popstate', fromHash);
+  fromHash();
+})();
+</script>
 </body>
 </html>
