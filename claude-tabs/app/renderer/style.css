@@ -1,0 +1,149 @@
+:root {
+  --bg: #1e1f22;
+  --panel: #2b2d30;
+  --panel-2: #35373b;
+  --border: #3d3f43;
+  --text: #dfe1e5;
+  --muted: #8b8f96;
+  --accent: #6c9eff;
+  --running: #f1c40f;
+  --waiting: #ff8c42;
+  --done: #2ecc71;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+}
+
+/* サイドバー */
+#sidebar { width: 250px; flex: none; background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; }
+.drag-area { height: 38px; -webkit-app-region: drag; }
+.project { padding: 6px 8px 10px; }
+.project-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-weight: 600; }
+.project-head .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.project-head .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-head button { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 5px; width: 24px; height: 24px; cursor: pointer; }
+.project-head button:hover { background: var(--panel-2); }
+.conv { display: flex; align-items: center; gap: 8px; margin: 1px 0 1px 18px; padding: 4px 8px; border-radius: 5px; cursor: pointer; color: var(--muted); }
+.conv:hover { background: var(--panel-2); }
+.conv.active { background: var(--panel-2); color: var(--text); }
+.conv .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 状態ドット */
+.status { width: 8px; height: 8px; border-radius: 50%; flex: none; background: transparent; }
+.status.running { background: var(--running); animation: pulse 1s ease-in-out infinite; }
+.status.waiting { background: var(--waiting); animation: pulse 0.6s ease-in-out infinite; }
+.status.done { background: var(--done); }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* メイン */
+#main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+#tabbar { display: flex; gap: 2px; padding: 6px 8px 0; padding-top: 8px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-app-region: drag; min-height: 38px; }
+.tab { -webkit-app-region: no-drag; display: flex; align-items: center; gap: 8px; max-width: 220px; padding: 6px 10px; border-radius: 7px 7px 0 0; background: var(--bg); opacity: 0.6; cursor: pointer; border-top: 3px solid var(--tab-color, var(--accent)); }
+.tab:hover { opacity: 0.85; }
+.tab.active { opacity: 1; }
+.tab .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; }
+.tab .close:hover { color: var(--text); }
+
+#chats { flex: 1; min-height: 0; position: relative; }
+.chat { position: absolute; inset: 0; overflow-y: auto; padding: 18px 8%; display: none; }
+.chat.active { display: block; }
+#empty { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: var(--muted); }
+body.has-tabs #empty { display: none; }
+body:not(.has-tabs) #composer { display: none; }
+
+.msg { margin: 0 0 14px; max-width: 100%; }
+.msg.user { background: var(--panel-2); padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; margin-left: 15%; }
+.msg.assistant { overflow-wrap: anywhere; }
+.msg.assistant > :first-child { margin-top: 0; }
+.msg.assistant > :last-child { margin-bottom: 0; }
+.msg.assistant pre { background: #16171a; padding: 10px 12px; border-radius: 8px; overflow-x: auto; }
+.msg.assistant code { font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.msg.assistant :not(pre) > code { background: #16171a; padding: 1px 5px; border-radius: 4px; }
+.msg.assistant table { border-collapse: collapse; }
+.msg.assistant th, .msg.assistant td { border: 1px solid var(--border); padding: 4px 10px; }
+.msg.assistant a { color: var(--accent); }
+.msg.tool { font: 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); border-left: 2px solid var(--border); padding: 2px 10px; overflow-wrap: anywhere; }
+.msg.tool b { color: var(--text); }
+.msg.error { color: #ff6b6b; white-space: pre-wrap; }
+.msg.info { color: var(--muted); font-size: 12px; }
+
+.perm { border: 1px solid var(--waiting); background: rgba(255, 140, 66, 0.08); border-radius: 10px; padding: 10px 12px; }
+.perm .head { font-weight: 600; margin-bottom: 6px; }
+.perm pre { margin: 6px 0; background: #16171a; padding: 8px 10px; border-radius: 6px; max-height: 220px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.perm .buttons { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.perm .q { margin: 8px 0; }
+.perm .q .qtext { font-weight: 600; }
+.perm .opt { display: block; width: 100%; text-align: left; margin: 4px 0; }
+.perm .opt.selected { border-color: var(--accent); background: rgba(108, 158, 255, 0.18); }
+.perm .opt small { color: var(--muted); display: block; }
+.perm.resolved { border-color: var(--border); background: none; opacity: 0.6; }
+
+button { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #101216; font-weight: 600; }
+button.danger:hover { border-color: #ff6b6b; }
+
+/* 入力欄 */
+#composer { position: relative; display: flex; gap: 10px; padding: 6px 8% 14px; background: var(--panel); }
+/* スラッシュコマンド補完 */
+#slash-menu { position: absolute; left: 8%; right: 8%; bottom: 100%; margin-bottom: 4px; max-height: 320px; overflow-y: auto; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 20; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+.slash-item { display: flex; align-items: baseline; gap: 10px; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.slash-item.selected { background: var(--bg); }
+.slash-item .name { color: var(--accent); white-space: nowrap; }
+.slash-item .hint { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.slash-item .desc { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.slash-empty { padding: 6px 10px; color: var(--muted); font-size: 12px; }
+#input { flex: 1; resize: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; outline: none; }
+#input:focus { border-color: var(--accent); }
+#composer-buttons { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+
+/* 履歴 */
+.history-toggle { margin: 4px 0 2px 18px; padding: 2px 8px; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; }
+.history-toggle:hover { color: var(--text); }
+.history-row { display: flex; align-items: baseline; gap: 8px; margin: 0 0 0 26px; padding: 2px 8px; border-radius: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.history-row:hover { background: var(--panel-2); color: var(--text); }
+.history-row .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-row .time { flex: none; font-size: 11px; opacity: 0.7; }
+.history-note { margin: 0 0 0 26px; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+.history-end { text-align: center; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 4px; }
+
+/* モデル表示 / 切り替え */
+body:not(.has-tabs) #modelbar { display: none; }
+#modelbar { position: relative; padding: 6px 8% 0; background: var(--panel); border-top: 1px solid var(--border); }
+#model-chip { font-size: 12px; padding: 2px 10px; border-radius: 12px; color: var(--muted); }
+#model-chip:disabled { opacity: 0.5; cursor: default; }
+#model-chip:disabled:hover { border-color: var(--border); }
+#model-menu { position: absolute; left: 8%; bottom: 100%; margin-bottom: 4px; min-width: 220px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; z-index: 10; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+.model-item { display: flex; align-items: baseline; gap: 8px; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.model-item:hover { background: var(--bg); }
+.model-item .check { width: 14px; color: var(--accent); }
+.model-item .ver { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+/* 検索 */
+#searchbox { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 0 10px 8px; }
+#search { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 13px; outline: none; }
+#search:focus { border-color: var(--accent); }
+#results { padding: 0 6px 12px; }
+.results-head { padding: 2px 8px 6px; font-size: 12px; color: var(--muted); }
+.results-head button { font-size: 11px; padding: 0 8px; margin-left: 6px; }
+.result { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.result:hover { background: var(--panel-2); }
+.result .r-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result .r-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.result .r-meta .dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.result .r-meta .count { margin-left: auto; }
+.result .r-snippet { margin-top: 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.result .r-snippet mark { background: rgba(241, 196, 15, 0.35); color: var(--text); border-radius: 2px; padding: 0 1px; }
+
+/* 検索ヒットへのジャンプ */
+mark.hit { background: rgba(241, 196, 15, 0.35); color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.hit.current { background: #f1c40f; color: #101216; }
+#hitbar { position: absolute; z-index: 5; top: 48px; right: 8%; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); font-size: 12px; }
+#hitbar .hit-query { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+#hitbar button { padding: 0 8px; }

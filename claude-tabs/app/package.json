@@ -1,0 +1,17 @@
+{
+  "name": "claude-tabs",
+  "version": "0.1.0",
+  "description": "複数プロジェクト・複数会話を 1 つの窓でタブ管理する Claude Code クライアント",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "dompurify": "^3.5.0",
+    "electron": "^45.5.0",
+    "marked": "^18.3.0"
+  }
+}
