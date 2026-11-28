@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   listProjects: () => ipcRenderer.invoke('projects:list'),
+  listCursorProjects: () => ipcRenderer.invoke('cursorProjects:list'),
   listSessions: (dir) => ipcRenderer.invoke('sessions:list', dir),
   loadSessionMessages: (dir, sessionId, full) => ipcRenderer.invoke('sessions:messages', { dir, sessionId, full: !!full }),
   listAllSessions: () => ipcRenderer.invoke('sessions:listAll'),

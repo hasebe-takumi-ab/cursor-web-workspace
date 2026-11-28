@@ -21,11 +21,22 @@ const DEFAULT_CONFIG = {
     { name: 'eternal_unity_4', path: path.join(UNITY_ROOT, 'eternal_unity_4'), color: '#3498db' },
     { name: 'eternal_unity_5', path: path.join(UNITY_ROOT, 'eternal_unity_5'), color: '#9b59b6' },
   ],
+  // Cursor のエージェント（agent CLI）で使うプロジェクト
+  cursorProjects: [
+    { name: 'eternal_tools', path: path.join(UNITY_ROOT, 'eternal_tools'), color: '#16a085' },
+    { name: 'cursor-web-workspace', path: path.join(UNITY_ROOT, 'cursor-web-workspace'), color: '#f1c40f' },
+  ],
 };
 
 function loadConfig() {
   try {
-    return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    // 後から増えた項目が無い設定ファイルには、既定値を足して書き戻す（利用者が編集しやすいように）
+    if (!config.cursorProjects) {
+      config.cursorProjects = DEFAULT_CONFIG.cursorProjects;
+      fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2));
+    }
+    return config;
   } catch {
     fs.mkdirSync(CONFIG_DIR, { recursive: true });
     fs.writeFileSync(CONFIG_PATH, JSON.stringify(DEFAULT_CONFIG, null, 2));
@@ -36,7 +47,26 @@ function loadConfig() {
 // tabId -> { abort: AbortController, pending: Map<permissionId, resolve> }
 const runs = new Map();
 
-async function runChat(sender, { tabId, cwd, sessionId, text, model }) {
+// 画像つきの送信用に、1 通のユーザーメッセージを返す入力。結果が出るまで閉じない（権限確認の応答に必要）
+function imagePrompt(text, images, finished) {
+  return (async function* () {
+    yield {
+      type: 'user',
+      parent_tool_use_id: null,
+      session_id: '',
+      message: {
+        role: 'user',
+        content: [
+          { type: 'text', text },
+          ...images.map((img) => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } })),
+        ],
+      },
+    };
+    await finished;
+  })();
+}
+
+async function runChat(sender, { tabId, cwd, sessionId, text, model, images }) {
   if (runs.has(tabId)) {
     return;
   }
@@ -69,9 +99,13 @@ async function runChat(sender, { tabId, cwd, sessionId, text, model }) {
       send({ type: 'permission', id, toolName, input, title: opts.title, description: opts.description });
     });
 
+  let finish = () => {};
+  const finished = new Promise((resolve) => {
+    finish = resolve;
+  });
   try {
     const q = query({
-      prompt: text,
+      prompt: images && images.length > 0 ? imagePrompt(text, images, finished) : text,
       options: {
         cwd,
         resume: sessionId || undefined,
@@ -108,6 +142,7 @@ async function runChat(sender, { tabId, cwd, sessionId, text, model }) {
           streamedText = false;
         }
       } else if (msg.type === 'result') {
+        finish();
         send({
           type: 'result',
           isError: !!msg.is_error,
@@ -122,9 +157,150 @@ async function runChat(sender, { tabId, cwd, sessionId, text, model }) {
       send({ type: 'error', message: String((e && e.message) || e) });
     }
   } finally {
+    finish();
     runs.delete(tabId);
     send({ type: 'done', aborted: abort.signal.aborted });
   }
+}
+
+// ---- Cursor のエージェント（agent CLI） ----
+const AGENT_BIN = path.join(os.homedir(), '.local', 'bin', 'agent');
+
+// agent の tool_call を、画面が読める { name, input } にする
+function cursorToolEvent(toolCall) {
+  const key = Object.keys(toolCall || {}).find((k) => k.endsWith('ToolCall'));
+  if (!key) {
+    return null;
+  }
+  const args = (toolCall[key] && toolCall[key].args) || {};
+  if (key === 'editToolCall') {
+    return { name: 'Edit', input: { file_path: args.path } };
+  }
+  if (key === 'readToolCall') {
+    return { name: 'Read', input: { file_path: args.path } };
+  }
+  if (key === 'shellToolCall') {
+    return { name: 'Bash', input: { command: args.command } };
+  }
+  return { name: key.replace(/ToolCall$/, ''), input: args };
+}
+
+const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+
+async function runCursor(sender, { tabId, cwd, sessionId, text, images }) {
+  if (runs.has(tabId)) {
+    return;
+  }
+  const abort = new AbortController();
+  const run = { abort, pending: new Map() };
+  runs.set(tabId, run);
+  const send = (ev) => {
+    if (!sender.isDestroyed()) {
+      sender.send('chat:event', { tabId, ...ev });
+    }
+  };
+
+  // agent は文字の指示しか受け取れないので、画像は一時ファイルに保存し、そのパスを指示に添える
+  const imageFiles = [];
+  try {
+    if (!fs.existsSync(AGENT_BIN)) {
+      send({ type: 'error', message: 'Cursor の agent が見つかりません（~/.local/bin/agent）。curl https://cursor.com/install -fsS | bash で入れ、agent login でログインしてください。' });
+      return;
+    }
+    const args = ['-p', '--output-format', 'stream-json', '--stream-partial-output', '--trust'];
+    if (sessionId) {
+      args.push('--resume', sessionId);
+    }
+    let prompt = text;
+    if (images && images.length > 0) {
+      const dir = path.join(os.tmpdir(), 'claude-tabs-images');
+      fs.mkdirSync(dir, { recursive: true });
+      for (const img of images) {
+        const file = path.join(dir, `${crypto.randomUUID()}.${IMAGE_EXT[img.mediaType] || 'png'}`);
+        fs.writeFileSync(file, Buffer.from(img.data, 'base64'));
+        imageFiles.push(file);
+      }
+      prompt += `\n\n添付画像（このファイルを見てください）:\n${imageFiles.map((f) => `- ${f}`).join('\n')}`;
+    }
+    args.push(prompt);
+    const { spawn } = require('child_process');
+    const child = spawn(AGENT_BIN, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    abort.signal.addEventListener('abort', () => child.kill('SIGTERM'));
+    let stderr = '';
+    child.stderr.on('data', (d) => {
+      stderr += d.toString();
+    });
+
+    // 1 文字ずつ流れる assistant（timestamp_ms 付き）を表示し、最後に来る同じ本文の完成版は捨てる
+    let streamedText = false;
+    let sawResult = false;
+    const handle = (msg) => {
+      if (msg.type === 'system' && msg.subtype === 'init') {
+        send({ type: 'session', sessionId: msg.session_id, model: msg.model });
+      } else if (msg.type === 'assistant') {
+        const content = (msg.message && msg.message.content) || [];
+        const body = content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+        if (msg.timestamp_ms !== undefined) {
+          streamedText = true;
+          send({ type: 'text', text: body });
+        } else {
+          if (!streamedText && body) {
+            send({ type: 'text', text: body });
+          }
+          streamedText = false;
+        }
+      } else if (msg.type === 'tool_call' && msg.subtype === 'started') {
+        const ev = cursorToolEvent(msg.tool_call);
+        if (ev) {
+          send({ type: 'tool', ...ev });
+        }
+      } else if (msg.type === 'result') {
+        sawResult = true;
+        send({ type: 'result', isError: !!msg.is_error, subtype: msg.subtype, errors: msg.is_error ? [msg.result || ''] : [] });
+      }
+    };
+
+    let buffer = '';
+    child.stdout.on('data', (d) => {
+      buffer += d.toString();
+      let nl;
+      while ((nl = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (line) {
+          try {
+            handle(JSON.parse(line));
+          } catch {
+            // JSON でない行（警告など）は無視する
+          }
+        }
+      }
+    });
+    const code = await new Promise((resolve) => {
+      child.on('error', (e) => {
+        stderr += String(e.message || e);
+        resolve(-1);
+      });
+      child.on('close', resolve);
+    });
+    if (!abort.signal.aborted && !sawResult) {
+      send({ type: 'error', message: `agent が終了しました（コード ${code}）\n${stderr.trim().slice(0, 500)}` });
+    }
+  } finally {
+    for (const file of imageFiles) {
+      fs.rm(file, { force: true }, () => {});
+    }
+    runs.delete(tabId);
+    send({ type: 'done', aborted: abort.signal.aborted });
+  }
+}
+
+function getCursorProjects() {
+  // 動作確認時は、指定フォルダだけを Cursor 用プロジェクトにする（config 指定なら設定ファイルのもの）
+  if (process.env.CLAUDE_TABS_SELFTEST_CWD && process.env.CLAUDE_TABS_SELFTEST_PROJECTS !== 'config') {
+    return [{ name: 'selftest-cursor', path: process.env.CLAUDE_TABS_SELFTEST_CWD, color: '#888888' }];
+  }
+  return loadConfig().cursorProjects;
 }
 
 function getProjects() {
@@ -137,6 +313,7 @@ function getProjects() {
 }
 
 ipcMain.handle('projects:list', () => getProjects());
+ipcMain.handle('cursorProjects:list', () => getCursorProjects());
 
 // ---- スラッシュコマンド補完 ----
 // このアプリで意味がない、または動作未確認で副作用がありうるコマンドは候補から隠す
@@ -270,14 +447,20 @@ ipcMain.handle('sessions:listAll', () => listAllSessions());
 const HISTORY_MAX_ITEMS = Number(process.env.CLAUDE_TABS_SELFTEST_HISTORY_MAX) || 300;
 const INJECTED_TAG_PATTERN = /<(ide_[a-z_]+|system-reminder|command-[a-z-]+|local-command-[a-z-]+)>[\s\S]*?<\/\1>/g;
 
-function extractText(content) {
+// withImageMarker: 履歴表示用に、画像ブロックを「[画像]」として残す（検索では本文だけを見る）
+function extractText(content, withImageMarker) {
   if (typeof content === 'string') {
     return content;
   }
   if (Array.isArray(content)) {
     return content
-      .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
-      .map((b) => b.text)
+      .map((b) => {
+        if (b && b.type === 'text' && typeof b.text === 'string') {
+          return b.text;
+        }
+        return withImageMarker && b && b.type === 'image' ? '[画像]' : '';
+      })
+      .filter((t) => t !== '')
       .join('\n');
   }
   return '';
@@ -297,7 +480,7 @@ ipcMain.handle('sessions:messages', async (_e, { dir, sessionId, full }) => {
     }
     const content = m.message.content;
     if (m.type === 'user') {
-      const text = extractText(content).replace(INJECTED_TAG_PATTERN, '').trim();
+      const text = extractText(content, true).replace(INJECTED_TAG_PATTERN, '').trim();
       if (text) {
         items.push({ role: 'user', text });
       }
@@ -437,7 +620,11 @@ ipcMain.on('state:save', (_e, state) => {
 });
 
 ipcMain.on('chat:send', (e, payload) => {
-  runChat(e.sender, payload);
+  if (payload.agent === 'cursor') {
+    runCursor(e.sender, payload);
+  } else {
+    runChat(e.sender, payload);
+  }
 });
 
 ipcMain.on('chat:abort', (_e, tabId) => {
@@ -791,7 +978,73 @@ function runSelfTest(win) {
       console.log('--- chat text ---');
       console.log(document.querySelector('.chat.active').innerText.slice(0, 1500));
     })()`;
-    const script = { cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
+    // Cursor のエージェント: Cursor 区画のタブを開き、文面を送って表示を確認する（CLAUDE_TABS_SELFTEST_SEND、| 区切りで複数可）
+    const cursorScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(800);
+      console.log('sections:', [...document.querySelectorAll('.section-head')].map((n) => n.textContent));
+      const buttons = document.querySelectorAll('.project-head button');
+      buttons[buttons.length - 1].click();
+      await sleep(300);
+      console.log('chip:', document.querySelector('#model-chip').innerText, '| disabled:', document.querySelector('#model-chip').disabled);
+      console.log('banner:', (document.querySelector('.chat.active .agent-banner') || {}).innerText);
+      console.log('tab tag:', (document.querySelector('.tab .agent-tag') || {}).innerText);
+      for (const text of ${JSON.stringify((process.env.CLAUDE_TABS_SELFTEST_SEND || '「はい」とだけ返して').split('|'))}) {
+        document.querySelector('#input').value = text;
+        document.querySelector('#composer').requestSubmit();
+        await sleep(500);
+        if (${JSON.stringify(!!process.env.CLAUDE_TABS_SELFTEST_ABORT)}) {
+          await sleep(2500);
+          document.querySelector('#stop').click();
+        }
+        for (let i = 0; i < 90; i++) {
+          await sleep(1000);
+          if (!document.querySelector('.tab .status.running, .tab .status.waiting')) {
+            break;
+          }
+        }
+      }
+      console.log('--- chat text ---');
+      console.log(document.querySelector('.chat.active').innerText.slice(0, 1500));
+      console.log('chip after:', document.querySelector('#model-chip').innerText);
+    })()`;
+    // 画像の添付: 貼り付けを再現して添付 → 質問を送り、答えを確認する（CLAUDE_TABS_SELFTEST_IMAGE に画像のパス、_AGENT=cursor で Cursor 側）
+    const imageScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(800);
+      const buttons = document.querySelectorAll('.project-head button');
+      (${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_AGENT === 'cursor')} ? buttons[buttons.length - 1] : buttons[0]).click();
+      await sleep(300);
+      const bin = atob(${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_IMAGE ? fs.readFileSync(process.env.CLAUDE_TABS_SELFTEST_IMAGE).toString('base64') : '')});
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const dt = new DataTransfer();
+      dt.items.add(new File([bytes], 'red.png', { type: 'image/png' }));
+      const input = document.querySelector('#input');
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      await sleep(500);
+      console.log('thumbnails:', document.querySelectorAll('#attachments .attach img').length, '| bar hidden:', document.querySelector('#attachments').hidden);
+      // 文字ファイルは添付されない
+      const dt2 = new DataTransfer();
+      dt2.items.add(new File(['x'], 'a.txt', { type: 'text/plain' }));
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt2, bubbles: true, cancelable: true }));
+      const dropEvt = new DragEvent('drop', { dataTransfer: dt2, bubbles: true, cancelable: true });
+      document.querySelector('#composer').dispatchEvent(dropEvt);
+      await sleep(500);
+      console.log('after txt drop: note =', (document.querySelector('.attach-note') || {}).innerText, '| thumbnails:', document.querySelectorAll('#attachments .attach img').length);
+      input.value = 'この画像の全体の色を一言で答えて';
+      document.querySelector('#composer').requestSubmit();
+      await sleep(500);
+      console.log('after send: thumbnails in bar:', document.querySelectorAll('#attachments .attach img').length, '| sent images in chat:', document.querySelectorAll('.chat.active .msg.user .sent-images img').length);
+      for (let i = 0; i < 90; i++) {
+        await sleep(1000);
+        if (!document.querySelector('.tab .status.running, .tab .status.waiting')) {
+          break;
+        }
+      }
+      console.log('--- chat text ---');
+      console.log(document.querySelector('.chat.active').innerText.slice(0, 600));
+    })()`;
+    const script = { image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
     try {
       await win.webContents.executeJavaScript(script);
     } catch (err) {

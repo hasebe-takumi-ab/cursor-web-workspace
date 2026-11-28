@@ -147,3 +147,20 @@ mark.hit.current { background: #f1c40f; color: #101216; }
 #hitbar { position: absolute; z-index: 5; top: 48px; right: 8%; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); font-size: 12px; }
 #hitbar .hit-query { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 #hitbar button { padding: 0 8px; }
+
+/* 画像の添付 */
+#attachments { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8% 0; background: var(--panel); }
+#attachments[hidden] { display: none; }
+body:not(.has-tabs) #attachments { display: none; }
+.attach { position: relative; }
+.attach img { display: block; height: 56px; max-width: 120px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+.attach button { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; line-height: 16px; border-radius: 50%; font-size: 12px; }
+.attach-note { font-size: 12px; color: var(--muted); }
+#composer.dragover #input { border-color: var(--accent); border-style: dashed; }
+.msg.user .sent-images { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.msg.user .sent-images img { max-height: 120px; max-width: 200px; border-radius: 6px; }
+
+/* Cursor のエージェント */
+.section-head { padding: 10px 12px 4px; font-size: 11px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+.agent-tag { font-size: 10px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); margin-right: 4px; }
+.agent-banner { position: sticky; top: 0; z-index: 1; margin-bottom: 8px; padding: 6px 10px; border-radius: 6px; font-size: 12px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }

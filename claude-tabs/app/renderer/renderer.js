@@ -2,6 +2,7 @@
 const tabs = new Map(); // tabId -> tab
 let activeId = null;
 let projects = [];
+let cursorProjects = [];
 let tabSeq = 0;
 
 const $ = (sel) => document.querySelector(sel);
@@ -64,6 +65,14 @@ function modelChipText(tab) {
 
 function renderModelChip(tab, busy) {
   if (!tab) {
+    modelMenuEl.hidden = true;
+    return;
+  }
+  if (tab.agent === 'cursor') {
+    // Cursor のエージェントは、モデルの選択をこのアプリでは扱わない（Cursor 側の設定に従う）
+    modelChipEl.textContent = `Cursor: ${tab.modelActual || 'Auto'}`;
+    modelChipEl.title = 'Cursor のエージェントで動いています。モデルは Cursor 側の設定に従います';
+    modelChipEl.disabled = true;
     modelMenuEl.hidden = true;
     return;
   }
@@ -131,13 +140,15 @@ function renderMarkdown(raw) {
 
 // ---- タブ管理 ----
 // existing: 既存の会話を開くときの { sessionId, title }。省略すると新規会話
-function newTab(project, existing, { focus = true, activateNow = true } = {}) {
+function newTab(project, existing, { focus = true, activateNow = true, agent = 'claude' } = {}) {
   const id = `tab-${++tabSeq}`;
   const root = el('div', 'chat');
   chatsEl.appendChild(root);
+  const isCursor = (existing && existing.agent ? existing.agent : agent) === 'cursor';
   const tab = {
     id,
     project,
+    agent: isCursor ? 'cursor' : 'claude', // claude | cursor
     sessionId: existing ? existing.sessionId : null,
     title: existing ? existing.title : '新規会話',
     titled: !!existing,
@@ -146,7 +157,7 @@ function newTab(project, existing, { focus = true, activateNow = true } = {}) {
     current: null, // 実行中のアシスタント吹き出し { el, raw }
     pendingCount: 0,
     renderQueued: false,
-    loaded: !existing, // 過去の履歴を読み込み済みか（新規会話は読み込み不要）
+    loaded: !existing || isCursor, // 過去の履歴を読み込み済みか（新規会話と Cursor は読み込み不要）
     loading: false,
     modelChoice: (existing && existing.model) || '', // 選択中のモデル別名（'' は既定）
     appliedChoice: (existing && existing.model) || '', // 直近の送信で実際に指定した別名
@@ -155,7 +166,11 @@ function newTab(project, existing, { focus = true, activateNow = true } = {}) {
     hasLiveMessages: false, // このアプリで新しく送信したか（履歴の描き直しを避ける判断に使う）
     loadPromise: null,
     hit: null, // 検索ヒットへのジャンプ状態 { query, marks, index }
+    attachments: [], // 送信前の添付画像 { mediaType, data(base64), dataUrl }
   };
+  if (isCursor) {
+    root.appendChild(el('div', 'agent-banner', 'Cursor のエージェント: 編集は確認なしで実行されます。シェルは許可リストにあるものだけ動きます'));
+  }
   tabs.set(id, tab);
   if (activateNow) {
     activate(id);
@@ -255,7 +270,7 @@ function saveState() {
   const state = {
     tabs: [...tabs.values()]
       .filter((t) => t.sessionId)
-      .map((t) => ({ projectPath: t.project.path, sessionId: t.sessionId, title: t.title, model: t.modelChoice })),
+      .map((t) => ({ projectPath: t.project.path, sessionId: t.sessionId, title: t.title, model: t.modelChoice, agent: t.agent })),
     activeSessionId: tabs.get(activeId) ? tabs.get(activeId).sessionId : null,
   };
   const json = JSON.stringify(state);
@@ -375,61 +390,78 @@ window.api.onFocusTab((tabId) => {
 function renderChrome() {
   // サイドバー
   projectsEl.textContent = '';
+  projectsEl.appendChild(el('div', 'section-head', 'Claude'));
   for (const project of projects) {
-    const box = el('div', 'project');
-    const head = el('div', 'project-head');
-    const dot = el('span', 'dot');
-    dot.style.background = project.color;
-    const name = el('span', 'name', project.name);
-    name.title = project.path;
-    const add = el('button', null, '＋');
-    add.title = '新規会話';
-    add.addEventListener('click', () => newTab(project));
-    head.append(dot, name, add);
-    box.appendChild(head);
-    for (const tab of tabs.values()) {
-      if (tab.project !== project) {
-        continue;
-      }
-      const row = el('div', 'conv' + (tab.id === activeId ? ' active' : ''));
-      row.append(el('span', `status ${tab.status}`), el('span', 'title', tab.title));
-      row.addEventListener('click', () => activate(tab.id));
-      box.appendChild(row);
-    }
-
-    // 履歴（開いていない過去の会話）
-    const hs = getHistoryState(project);
-    const toggle = el('div', 'history-toggle', `${hs.open ? '▼' : '▶'} 履歴`);
-    toggle.addEventListener('click', () => {
-      hs.open = !hs.open;
-      if (hs.open) {
-        refreshHistory(project);
-      } else {
-        renderChrome();
-      }
-    });
-    box.appendChild(toggle);
-    if (hs.open) {
-      const openIds = new Set([...tabs.values()].map((t) => t.sessionId).filter(Boolean));
-      const rows = hs.sessions.filter((s) => !openIds.has(s.sessionId));
-      if (hs.loading && rows.length === 0) {
-        box.appendChild(el('div', 'history-note', '読み込み中…'));
-      } else if (rows.length === 0) {
-        box.appendChild(el('div', 'history-note', '履歴はありません'));
-      }
-      for (const s of rows) {
-        const row = el('div', 'history-row');
-        row.title = s.title;
-        row.append(el('span', 'title', s.title), el('span', 'time', formatTime(s.lastModified)));
-        row.addEventListener('click', () => openSession(project, s));
-        box.appendChild(row);
-      }
-    }
-    projectsEl.appendChild(box);
+    renderProject(project, 'claude');
+  }
+  projectsEl.appendChild(el('div', 'section-head', 'Cursor'));
+  for (const project of cursorProjects) {
+    renderProject(project, 'cursor');
   }
   updateBadge();
   saveState();
+  renderTabbarAndInput();
+}
 
+function renderProject(project, kind) {
+  const box = el('div', 'project');
+  const head = el('div', 'project-head');
+  const dot = el('span', 'dot');
+  dot.style.background = project.color;
+  const name = el('span', 'name', project.name);
+  name.title = project.path;
+  const add = el('button', null, '＋');
+  add.title = '新規会話';
+  add.addEventListener('click', () => newTab(project, null, { agent: kind }));
+  head.append(dot, name, add);
+  box.appendChild(head);
+  for (const tab of tabs.values()) {
+    if (tab.project !== project || tab.agent !== kind) {
+      continue;
+    }
+    const row = el('div', 'conv' + (tab.id === activeId ? ' active' : ''));
+    row.append(el('span', `status ${tab.status}`), el('span', 'title', tab.title));
+    row.addEventListener('click', () => activate(tab.id));
+    box.appendChild(row);
+  }
+
+  // 履歴（開いていない過去の会話）。Cursor のプロジェクトは対象外
+  if (kind === 'cursor') {
+    projectsEl.appendChild(box);
+    return;
+  }
+  const hs = getHistoryState(project);
+  const toggle = el('div', 'history-toggle', `${hs.open ? '▼' : '▶'} 履歴`);
+  toggle.addEventListener('click', () => {
+    hs.open = !hs.open;
+    if (hs.open) {
+      refreshHistory(project);
+    } else {
+      renderChrome();
+    }
+  });
+  box.appendChild(toggle);
+  if (hs.open) {
+    const openIds = new Set([...tabs.values()].map((t) => t.sessionId).filter(Boolean));
+    const rows = hs.sessions.filter((s) => !openIds.has(s.sessionId));
+    if (hs.loading && rows.length === 0) {
+      box.appendChild(el('div', 'history-note', '読み込み中…'));
+    } else if (rows.length === 0) {
+      box.appendChild(el('div', 'history-note', '履歴はありません'));
+    }
+    for (const s of rows) {
+      const row = el('div', 'history-row');
+      row.title = s.title;
+      row.append(el('span', 'title', s.title), el('span', 'time', formatTime(s.lastModified)));
+      row.addEventListener('click', () => openSession(project, s));
+      box.appendChild(row);
+    }
+  }
+  projectsEl.appendChild(box);
+}
+
+function renderTabbarAndInput() {
+  renderAttachments();
   // タブバー
   tabbarEl.textContent = '';
   for (const tab of tabs.values()) {
@@ -440,7 +472,11 @@ function renderChrome() {
       ev.stopPropagation();
       closeTab(tab.id);
     });
-    t.append(el('span', `status ${tab.status}`), el('span', 'title', `${tab.project.name} · ${tab.title}`), close);
+    t.append(el('span', `status ${tab.status}`));
+    if (tab.agent === 'cursor') {
+      t.append(el('span', 'agent-tag', 'Cursor'));
+    }
+    t.append(el('span', 'title', `${tab.project.name} · ${tab.title}`), close);
     t.addEventListener('click', () => activate(tab.id));
     tabbarEl.appendChild(t);
   }
@@ -472,8 +508,18 @@ function addNode(tab, node) {
   scrollToBottom(tab, stick);
 }
 
-function addUser(tab, text) {
-  addNode(tab, el('div', 'msg user', text));
+function addUser(tab, text, images) {
+  const node = el('div', 'msg user', text);
+  if (images && images.length > 0) {
+    const row = el('div', 'sent-images');
+    for (const img of images) {
+      const thumb = document.createElement('img');
+      thumb.src = img.dataUrl;
+      row.appendChild(thumb);
+    }
+    node.appendChild(row);
+  }
+  addNode(tab, node);
 }
 
 function appendAssistantText(tab, text) {
@@ -655,7 +701,9 @@ window.api.onEvent((ev) => {
       tab.sessionId = ev.sessionId;
       if (ev.model) {
         tab.modelActual = ev.model;
-        aliasVersions[tab.appliedChoice] = ev.model; // この別名が今どのバージョンかを覚える
+        if (tab.agent !== 'cursor') {
+          aliasVersions[tab.appliedChoice] = ev.model; // この別名が今どのバージョンかを覚える
+        }
       }
       renderChrome();
       break;
@@ -698,7 +746,7 @@ window.api.onEvent((ev) => {
         const summary = (tab.lastText || '').replace(/\s+/g, ' ').trim();
         notifyIfUnwatched(tab, 'done', summary ? `完了: ${summary}` : '完了しました');
       }
-      if (getHistoryState(tab.project).open) {
+      if (tab.agent !== 'cursor' && getHistoryState(tab.project).open) {
         refreshHistory(tab.project);
       }
       break;
@@ -708,7 +756,9 @@ window.api.onEvent((ev) => {
 // ---- 送信 ----
 function send() {
   const tab = tabs.get(activeId);
-  const text = inputEl.value.trim();
+  const images = tab ? tab.attachments : [];
+  // 画像だけで送るときは、決まった一文を添える
+  const text = inputEl.value.trim() || (images.length > 0 ? '添付した画像を確認してください' : '');
   if (!tab || !text || tab.loading || tab.status === 'running' || tab.status === 'waiting') {
     return;
   }
@@ -717,22 +767,134 @@ function send() {
     tab.titled = true;
   }
   const typedCommand = /^\/(\S+)/.exec(text);
-  if (typedCommand) {
+  if (typedCommand && tab.agent !== 'cursor') {
     recordUsage(typedCommand[1]);
   }
-  addUser(tab, text);
+  addUser(tab, text, images);
   tab.lastText = '';
   inputEl.value = '';
+  tab.attachments = [];
+  renderAttachments();
   setStatus(tab, 'running');
   tab.appliedChoice = tab.modelChoice;
   tab.hasLiveMessages = true;
-  window.api.send({ tabId: tab.id, cwd: tab.project.path, sessionId: tab.sessionId, text, model: tab.modelChoice });
+  window.api.send({
+    tabId: tab.id,
+    agent: tab.agent,
+    cwd: tab.project.path,
+    sessionId: tab.sessionId,
+    text,
+    model: tab.modelChoice,
+    images: images.map((img) => ({ mediaType: img.mediaType, data: img.data })),
+  });
 }
 
 $('#composer').addEventListener('submit', (e) => {
   e.preventDefault();
   send();
 });
+
+// ---- 画像の添付 ----
+const attachmentsEl = $('#attachments');
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGES = 5;
+let attachNote = '';
+let attachNoteTimer = null;
+
+function showAttachNote(message) {
+  attachNote = message;
+  clearTimeout(attachNoteTimer);
+  attachNoteTimer = setTimeout(() => {
+    attachNote = '';
+    renderAttachments();
+  }, 4000);
+  renderAttachments();
+}
+
+function renderAttachments() {
+  const tab = tabs.get(activeId);
+  attachmentsEl.textContent = '';
+  const list = tab ? tab.attachments : [];
+  attachmentsEl.hidden = list.length === 0 && !attachNote;
+  list.forEach((img, i) => {
+    const box = el('div', 'attach');
+    const thumb = document.createElement('img');
+    thumb.src = img.dataUrl;
+    const remove = el('button', null, '×');
+    remove.type = 'button';
+    remove.title = '外す';
+    remove.addEventListener('click', () => {
+      tab.attachments.splice(i, 1);
+      renderAttachments();
+    });
+    box.append(thumb, remove);
+    attachmentsEl.appendChild(box);
+  });
+  if (attachNote) {
+    attachmentsEl.appendChild(el('span', 'attach-note', attachNote));
+  }
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addImageFiles(files) {
+  const tab = tabs.get(activeId);
+  if (!tab) {
+    return;
+  }
+  const notes = [];
+  for (const file of files) {
+    if (!IMAGE_TYPES.includes(file.type)) {
+      notes.push(`${file.name || '画像'}: png / jpg / gif / webp のみ添付できます`);
+    } else if (file.size > MAX_IMAGE_BYTES) {
+      notes.push(`${file.name || '画像'}: 5MB を超えています`);
+    } else if (tab.attachments.length >= MAX_IMAGES) {
+      notes.push(`画像は 1 回に ${MAX_IMAGES} 枚までです`);
+      break;
+    } else {
+      const dataUrl = await readAsDataUrl(file);
+      tab.attachments.push({ mediaType: file.type, data: dataUrl.slice(dataUrl.indexOf(',') + 1), dataUrl });
+    }
+  }
+  renderAttachments();
+  if (notes.length > 0) {
+    showAttachNote(notes[0]);
+  }
+}
+
+// 貼り付け: 画像があれば添付にし、文字の貼り付けはそのまま通す
+inputEl.addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter((f) => f.type.startsWith('image/'));
+  if (files.length > 0) {
+    e.preventDefault();
+    addImageFiles(files);
+  }
+});
+
+const composerEl = $('#composer');
+composerEl.addEventListener('dragover', (e) => {
+  if ([...e.dataTransfer.types].includes('Files')) {
+    e.preventDefault();
+    composerEl.classList.add('dragover');
+  }
+});
+composerEl.addEventListener('dragleave', () => composerEl.classList.remove('dragover'));
+composerEl.addEventListener('drop', (e) => {
+  e.preventDefault();
+  composerEl.classList.remove('dragover');
+  addImageFiles([...e.dataTransfer.files]);
+});
+// 入力欄の外に落としても、アプリが画像ファイルを開いてしまわないようにする
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => e.preventDefault());
 
 // ---- スラッシュコマンド補完 ----
 const slashMenuEl = $('#slash-menu');
@@ -803,7 +965,8 @@ function rankCommand(cmd, q) {
 
 function updateSlashMenu() {
   const tab = tabs.get(activeId);
-  const q = tab ? slashQuery() : null;
+  // スラッシュ補完は Claude のコマンド一覧なので、Cursor のタブでは出さない
+  const q = tab && tab.agent !== 'cursor' ? slashQuery() : null;
   if (q === null || slash.dismissedFor === inputEl.value) {
     closeSlashMenu();
     return;
@@ -1230,17 +1393,18 @@ document.addEventListener('keydown', (e) => {
 // ---- 起動 ----
 (async () => {
   projects = await window.api.listProjects();
+  cursorProjects = await window.api.listCursorProjects();
   renderChrome();
 
   // 前回開いていたタブを復元する
   const saved = await window.api.loadState();
   let activeTab = null;
   for (const entry of saved.tabs || []) {
-    const project = projects.find((p) => p.path === entry.projectPath);
+    const project = (entry.agent === 'cursor' ? cursorProjects : projects).find((p) => p.path === entry.projectPath);
     if (!project) {
       continue;
     }
-    const tab = newTab(project, { sessionId: entry.sessionId, title: entry.title, model: entry.model }, { activateNow: false });
+    const tab = newTab(project, { sessionId: entry.sessionId, title: entry.title, model: entry.model, agent: entry.agent }, { activateNow: false });
     if (entry.sessionId === saved.activeSessionId) {
       activeTab = tab;
     }
