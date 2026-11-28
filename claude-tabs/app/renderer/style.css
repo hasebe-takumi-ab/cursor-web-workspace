@@ -26,7 +26,7 @@ body {
 .project-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-weight: 600; }
 .project-head .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .project-head .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.project-head button { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 5px; width: 24px; height: 24px; cursor: pointer; }
+.project-head button { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 5px; width: 24px; height: 24px; padding: 0; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .project-head button:hover { background: var(--panel-2); }
 .conv { display: flex; align-items: center; gap: 8px; margin: 1px 0 1px 18px; padding: 4px 8px; border-radius: 5px; cursor: pointer; color: var(--muted); }
 .conv:hover { background: var(--panel-2); }
@@ -147,6 +147,9 @@ mark.hit.current { background: #f1c40f; color: #101216; }
 #hitbar { position: absolute; z-index: 5; top: 48px; right: 8%; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); font-size: 12px; }
 #hitbar .hit-query { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 #hitbar button { padding: 0 8px; }
+
+/* 文字ボタンなので、.project-head button の固定幅（24px）を打ち消す */
+.project-head .unity-btn { width: auto; padding: 0 8px; font-size: 11px; font-weight: 600; flex: none; }
 
 /* 今月の使用量 */
 #usage { position: sticky; bottom: 0; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); cursor: pointer; }

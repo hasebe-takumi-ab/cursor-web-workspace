@@ -403,6 +403,29 @@ function renderChrome() {
   renderTabbarAndInput();
 }
 
+// このプロジェクトの Unity を前面に出す（動いていなければ起動して前面に出す）
+function unityButton(project) {
+  const btn = el('button', 'unity-btn', 'Unity');
+  btn.title = 'このプロジェクトの Unity を前面に出す（起動していなければ起動）';
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) {
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '…';
+    try {
+      const r = await window.api.focusUnity(project.path);
+      if (r.action === 'error') {
+        alert(`Unity を前面に出せませんでした\n${r.message}`);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Unity';
+    }
+  });
+  return btn;
+}
+
 function renderProject(project, kind) {
   const box = el('div', 'project');
   const head = el('div', 'project-head');
@@ -413,7 +436,11 @@ function renderProject(project, kind) {
   const add = el('button', null, '＋');
   add.title = '新規会話';
   add.addEventListener('click', () => newTab(project, null, { agent: kind }));
-  head.append(dot, name, add);
+  head.append(dot, name);
+  if (kind === 'claude') {
+    head.append(unityButton(project));
+  }
+  head.append(add);
   box.appendChild(head);
   for (const tab of tabs.values()) {
     if (tab.project !== project || tab.agent !== kind) {

@@ -315,6 +315,102 @@ function getProjects() {
 ipcMain.handle('projects:list', () => getProjects());
 ipcMain.handle('cursorProjects:list', () => getCursorProjects());
 
+// ---- プロジェクトの Unity を前面に出す / 起動する ----
+const UNITY_HUB_EDITORS = '/Applications/Unity/Hub/Editor';
+const unityLaunching = new Map(); // projectPath -> Promise（二重起動の防止）
+
+function normalizePath(p) {
+  return path.resolve(p).replace(/\/+$/, '');
+}
+
+// 起動中の Unity エディタのうち、このプロジェクトを開いているものの { pid, batchmode } を返す
+function findUnityProcess(projectPath) {
+  const { execFileSync } = require('child_process');
+  const out = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const target = normalizePath(projectPath);
+  for (const line of out.split('\n')) {
+    if (!line.includes('/Unity.app/Contents/MacOS/Unity ')) {
+      continue;
+    }
+    // 引数の大文字小文字は起動元で違う（-projectpath / -projectPath）。値は次の「 -オプション」まで
+    const m = /^\s*(\d+)\s.*?\s-projectpath\s+(.+?)(?=\s-[A-Za-z]|$)/i.exec(line);
+    if (m && normalizePath(m[2].trim()) === target) {
+      return { pid: Number(m[1]), batchmode: /\s-batchmode(\s|$)/i.test(line) };
+    }
+  }
+  return null;
+}
+
+function frontmostByPid(pid) {
+  const { execFile } = require('child_process');
+  return new Promise((resolve, reject) => {
+    execFile('osascript', ['-e', `tell application "System Events" to set frontmost of (first process whose unix id is ${pid}) to true`], (err, _stdout, stderr) => {
+      if (err) {
+        reject(new Error((stderr || err.message).trim()));
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
+function unityAppFor(projectPath) {
+  const versionFile = path.join(projectPath, 'ProjectSettings', 'ProjectVersion.txt');
+  const text = fs.readFileSync(versionFile, 'utf8');
+  const m = /m_EditorVersion:\s*(\S+)/.exec(text);
+  if (!m) {
+    throw new Error('ProjectVersion.txt からエディタのバージョンが読み取れません');
+  }
+  const app = path.join(UNITY_HUB_EDITORS, m[1], 'Unity.app');
+  if (!fs.existsSync(app)) {
+    throw new Error(`Unity ${m[1]} が Hub に入っていません（${app}）`);
+  }
+  return app;
+}
+
+async function launchUnity(projectPath) {
+  const app = unityAppFor(projectPath);
+  const args = ['-n', '-a', app, '--args', '-projectpath', projectPath];
+  if (process.env.CLAUDE_TABS_SELFTEST_UNITY_DRYRUN) {
+    return { action: 'dryrun', command: `open ${args.join(' ')}` };
+  }
+  require('child_process').spawn('open', args, { detached: true, stdio: 'ignore' }).unref();
+  // 起動して窓が出るまで待ち、出たら前面にする（最大 2 分）
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const proc = findUnityProcess(projectPath);
+    if (proc) {
+      await new Promise((r) => setTimeout(r, 3000));
+      await frontmostByPid(proc.pid).catch(() => {});
+      return { action: 'launched' };
+    }
+  }
+  return { action: 'error', message: 'Unity を起動しましたが、2 分以内にプロセスが確認できませんでした' };
+}
+
+ipcMain.handle('unity:focus', async (_e, projectPath) => {
+  try {
+    const proc = findUnityProcess(projectPath);
+    if (proc) {
+      if (proc.batchmode) {
+        return { action: 'error', message: 'このプロジェクトの Unity は -batchmode（画面なし）で動いています' };
+      }
+      await frontmostByPid(proc.pid);
+      return { action: 'focused', pid: proc.pid };
+    }
+    if (!unityLaunching.has(projectPath)) {
+      unityLaunching.set(projectPath, launchUnity(projectPath).finally(() => unityLaunching.delete(projectPath)));
+    }
+    return await unityLaunching.get(projectPath);
+  } catch (e) {
+    const message = String((e && e.message) || e);
+    const hint = /not allowed|1743|assistive|オートメーション/i.test(message)
+      ? '\nシステム設定 → プライバシーとセキュリティ → オートメーション で、このアプリが System Events を操作することを許可してください'
+      : '';
+    return { action: 'error', message: message + hint };
+  }
+});
+
 // ---- 今月の使用量（Claude） ----
 const USAGE_TTL_MS = 60 * 1000;
 let usageCache = null; // { at, promise }
@@ -1150,7 +1246,15 @@ function runSelfTest(win) {
       await sleep(3000);
       console.log('after click:', u.innerText.replace(/\\n/g, ' '));
     })()`;
-    const script = { usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
+    // Unity の前面化: CLAUDE_TABS_SELFTEST_UNITY にカンマ区切りのパスを指定し、結果を表示する
+    const unityScript = `(async () => {
+      for (const p of ${JSON.stringify((process.env.CLAUDE_TABS_SELFTEST_UNITY || '').split(','))}) {
+        const r = await window.api.focusUnity(p);
+        console.log(p, '=>', JSON.stringify(r));
+      }
+      console.log('buttons:', [...document.querySelectorAll('.project-head .unity-btn')].length);
+    })()`;
+    const script = { unity: unityScript, usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
     try {
       await win.webContents.executeJavaScript(script);
     } catch (err) {
