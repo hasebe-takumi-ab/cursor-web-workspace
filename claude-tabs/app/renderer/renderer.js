@@ -746,6 +746,9 @@ window.api.onEvent((ev) => {
         const summary = (tab.lastText || '').replace(/\s+/g, ' ').trim();
         notifyIfUnwatched(tab, 'done', summary ? `完了: ${summary}` : '完了しました');
       }
+      if (tab.agent !== 'cursor') {
+        refreshUsage(false);
+      }
       if (tab.agent !== 'cursor' && getHistoryState(tab.project).open) {
         refreshHistory(tab.project);
       }
@@ -793,6 +796,63 @@ $('#composer').addEventListener('submit', (e) => {
   e.preventDefault();
   send();
 });
+
+// ---- 今月の使用量（Claude） ----
+const usageEl = $('#usage');
+let usageAt = 0;
+const USAGE_REFRESH_MS = 5 * 60 * 1000;
+
+function formatMoney(n, currency, digits = 0) {
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+  } catch (e) {
+    return `${Math.round(n)} ${currency}`;
+  }
+}
+
+function renderUsage(u) {
+  usageEl.textContent = '';
+  if (!u) {
+    usageEl.hidden = true;
+    return;
+  }
+  const pct = Math.round(u.percent * 10) / 10;
+  usageEl.className = pct >= 95 ? 'critical' : pct >= 80 ? 'warn' : '';
+  usageEl.hidden = false;
+  usageEl.title = `Claude の今月の追加利用: ${formatMoney(u.used, u.currency)} / ${formatMoney(u.limit, u.currency)}（${pct}%）\n取得: ${new Date(u.at).toLocaleTimeString()}\nクリックで更新`;
+  const line = el('div', null, 'Claude 今月 ');
+  line.appendChild(el('b', 'figure', `${formatMoney(u.used, u.currency)} / ${formatMoney(u.limit, u.currency)}（${pct}%）`));
+  const bar = el('div', 'bar');
+  const fill = document.createElement('span');
+  fill.style.width = `${Math.min(pct, 100)}%`;
+  bar.appendChild(fill);
+  usageEl.append(line, bar);
+  if (u.today) {
+    // 記録の最初の日などは、基準が今日の最初の取得値なので、それ以前の分は含まれない
+    const day = el('div', 'today', `今日 +${formatMoney(u.today.amount, u.currency, 2)}${u.today.partial ? ' *' : ''}`);
+    day.title = u.today.partial
+      ? '* 昨日の記録がないため、今日このアプリが最初に取得した時点からの増加分です（それ以前の分は含みません）'
+      : '昨日の最後の記録からの増加分（0 時で切り替わり）。このアプリ以外で使った分も含みます';
+    usageEl.appendChild(day);
+  }
+}
+
+// 取得に失敗したときは、前回の表示をそのまま残す（取得できない組織では最初から出ない）
+async function refreshUsage(force) {
+  if (!force && Date.now() - usageAt < USAGE_REFRESH_MS) {
+    return;
+  }
+  usageAt = Date.now();
+  try {
+    const u = await window.api.getUsage();
+    if (u || force) {
+      renderUsage(u);
+    }
+  } catch (e) {
+    // 表示を変えない
+  }
+}
+usageEl.addEventListener('click', () => refreshUsage(true));
 
 // ---- 画像の添付 ----
 const attachmentsEl = $('#attachments');
@@ -1392,6 +1452,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---- 起動 ----
 (async () => {
+  refreshUsage(true);
   projects = await window.api.listProjects();
   cursorProjects = await window.api.listCursorProjects();
   renderChrome();

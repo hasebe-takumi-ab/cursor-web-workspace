@@ -315,6 +315,98 @@ function getProjects() {
 ipcMain.handle('projects:list', () => getProjects());
 ipcMain.handle('cursorProjects:list', () => getCursorProjects());
 
+// ---- 今月の使用量（Claude） ----
+const USAGE_TTL_MS = 60 * 1000;
+let usageCache = null; // { at, promise }
+// 日ごとの累計額の記録。動作確認では本物の記録を汚さない
+const USAGE_HISTORY_PATH = path.join(CONFIG_DIR, process.env.CLAUDE_TABS_SELFTEST_CWD ? 'usage-history.selftest.json' : 'usage-history.json');
+const USAGE_HISTORY_DAYS = 40;
+
+function localDateKey(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// 月の累計額から「今日の使用量」を求める。
+// 今日の使用量 = 現在の累計 − 昨日の最後に記録した累計。昨日の記録がなければ、今日の最初に取得した値を基準にする（partial）
+function updateDailyUsage(used, now) {
+  let history = { days: {} };
+  try {
+    history = JSON.parse(fs.readFileSync(USAGE_HISTORY_PATH, 'utf8'));
+    history.days = history.days || {};
+  } catch {
+    // 記録がまだ無い
+  }
+  const today = localDateKey(now);
+  const yesterdayDate = new Date(now);
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = localDateKey(yesterdayDate);
+
+  const todayRecord = history.days[today] || { first: used, last: used };
+  todayRecord.last = used;
+  history.days[today] = todayRecord;
+
+  let baseline = todayRecord.first;
+  let partial = true;
+  if (history.days[yesterday]) {
+    baseline = history.days[yesterday].last;
+    partial = false;
+  }
+  // 月が替わって累計が下がったときは、月初からの分として扱う
+  if (used < baseline) {
+    baseline = 0;
+  }
+
+  for (const key of Object.keys(history.days).sort().slice(0, -USAGE_HISTORY_DAYS)) {
+    delete history.days[key];
+  }
+  try {
+    fs.writeFileSync(USAGE_HISTORY_PATH, JSON.stringify(history, null, 2));
+  } catch {
+    // 記録できなくても表示は続ける
+  }
+  return { amount: used - baseline, partial };
+}
+
+// /usage の結果に付いてくる構造化データから、月の追加利用（金額の上限）を取り出す。
+// 履歴に取得用の会話が混ざらないよう、専用フォルダで実行し、会話も保存しない
+async function fetchUsage() {
+  const { query } = await import('@anthropic-ai/claude-agent-sdk');
+  const cwd = path.join(CONFIG_DIR, 'usage-probe');
+  fs.mkdirSync(cwd, { recursive: true });
+  const q = query({ prompt: '/usage', options: { cwd, settingSources: [], persistSession: false } });
+  try {
+    for await (const msg of q) {
+      const limits = msg.type === 'assistant' && msg.usage_report && msg.usage_report.rate_limits;
+      const extra = limits && limits.extra_usage;
+      if (extra && extra.is_enabled && typeof extra.used_credits === 'number' && typeof extra.monthly_limit === 'number') {
+        // 金額は最小単位（USD ならセント）
+        const used = extra.used_credits / 100;
+        return {
+          today: updateDailyUsage(used, new Date()),
+          used,
+          limit: extra.monthly_limit / 100,
+          percent: typeof extra.utilization === 'number' ? extra.utilization : (extra.used_credits / extra.monthly_limit) * 100,
+          currency: extra.currency || 'USD',
+          at: Date.now(),
+        };
+      }
+    }
+  } finally {
+    q.close();
+  }
+  return null;
+}
+
+ipcMain.handle('usage:get', async () => {
+  if (usageCache && Date.now() - usageCache.at < USAGE_TTL_MS) {
+    return usageCache.promise;
+  }
+  const promise = fetchUsage().catch(() => null);
+  usageCache = { at: Date.now(), promise };
+  return promise;
+});
+
 // ---- スラッシュコマンド補完 ----
 // このアプリで意味がない、または動作未確認で副作用がありうるコマンドは候補から隠す
 const HIDDEN_COMMANDS = new Set([
@@ -1044,7 +1136,21 @@ function runSelfTest(win) {
       console.log('--- chat text ---');
       console.log(document.querySelector('.chat.active').innerText.slice(0, 600));
     })()`;
-    const script = { image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
+    // 使用量の表示: 起動時の取得と、クリックでの更新を確認する
+    const usageScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const u = document.querySelector('#usage');
+      for (let i = 0; i < 40 && u.hidden; i++) {
+        await sleep(500);
+      }
+      console.log('hidden:', u.hidden, '| class:', JSON.stringify(u.className), '| text:', u.innerText.replace(/\\n/g, ' '));
+      console.log('title:', u.title.replace(/\\n/g, ' / '));
+      console.log('bar width:', (u.querySelector('.bar > span') || {}).style && u.querySelector('.bar > span').style.width);
+      u.click();
+      await sleep(3000);
+      console.log('after click:', u.innerText.replace(/\\n/g, ' '));
+    })()`;
+    const script = { usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
     try {
       await win.webContents.executeJavaScript(script);
     } catch (err) {

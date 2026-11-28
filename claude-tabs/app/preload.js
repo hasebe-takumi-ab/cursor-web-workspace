@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   startSearch: (payload) => ipcRenderer.send('search:start', payload),
   cancelSearch: () => ipcRenderer.send('search:cancel'),
   onSearchEvent: (cb) => ipcRenderer.on('search:event', (_e, ev) => cb(ev)),
+  getUsage: () => ipcRenderer.invoke('usage:get'),
   listCommands: (cwd) => ipcRenderer.invoke('commands:list', cwd),
   loadState: () => ipcRenderer.invoke('state:load'),
   saveState: (state) => ipcRenderer.send('state:save', state),

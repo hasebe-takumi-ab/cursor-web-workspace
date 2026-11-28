@@ -148,6 +148,16 @@ mark.hit.current { background: #f1c40f; color: #101216; }
 #hitbar .hit-query { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 #hitbar button { padding: 0 8px; }
 
+/* 今月の使用量 */
+#usage { position: sticky; bottom: 0; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); cursor: pointer; }
+#usage[hidden] { display: none; }
+#usage .today { margin-top: 5px; }
+#usage .bar { height: 4px; margin-top: 5px; border-radius: 2px; background: var(--border); overflow: hidden; }
+#usage .bar > span { display: block; height: 100%; background: var(--accent); }
+#usage.warn .bar > span { background: #f1c40f; }
+#usage.critical .bar > span { background: #e74c3c; }
+#usage.critical .figure { color: #e74c3c; }
+
 /* 画像の添付 */
 #attachments { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8% 0; background: var(--panel); }
 #attachments[hidden] { display: none; }
