@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | トンマナ案4d「青の季節」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tm-base.css">
+<link rel="stylesheet" href="tm-aoharu.css">
+<style>
+/* =====================================================
+   トンマナ案4d「青の季節」
+   案4の黒×蛍光イエローを土台に、夏の空・部活のジャージ・背番号で「青春＝青」を足す。
+   - 色：夜空の青黒 #080D18 ／ 蛍光イエロー #E8FF00 ／ 空色ネオン #2EC4FF
+   - 青春の記号：ジャージの3本ライン（見出し下線・ヘッダー）／ 入道雲のような光 ／ メンバーの背番号 ／ 斜体気味のタイトル
+   - 手書き要素は付箋3枚だけ。全体はスポーティで爽やか
+   ===================================================== */
+:root{
+  --bg:#080D18;--fg:#F2F6FC;--sub:#C9D3E3;--mut:#8D9BB3;--line:rgba(242,246,252,.15);
+  --c1:#E8FF00;--c2:#2EC4FF;--c3:#9BE7FF;--on1:#080D18;--on2:#06121C;
+  --panel:#0C1424;--panel2:#101A2E;--glass:rgba(8,13,24,.78);--hdr:rgba(8,13,24,.86);
+  --glow1:rgba(46,196,255,.22);--glow2:rgba(232,255,0,.05);--rule:transparent;
+  --hero-l1:rgba(46,196,255,.3);--hero-l2:rgba(46,196,255,.1);
+  --ph-filter:saturate(1.15) contrast(1.05);--ph-hover:saturate(1.3) contrast(1.05);
+  --f-d:'Archivo Black','Zen Kaku Gothic New',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Yusei Magic','Zen Kaku Gothic New',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+/* ジャージの2本ライン（ヘッダー） */
+header.site{border-bottom:0;box-shadow:0 1px 0 var(--c2),0 4px 0 var(--bg),0 5px 0 var(--c2)}
+/* 見出し下線は3本ライン */
+.sec-head h2::after{left:0;right:0;bottom:-.2em;height:.26em;border-radius:0;transform:skewX(-14deg);opacity:1;
+  background:linear-gradient(var(--c2) 0 20%,transparent 20% 40%,var(--c2) 40% 60%,transparent 60% 80%,var(--c2) 80%)}
+/* タイトルを少し前のめりに */
+.title span{transform:skewX(-6deg);transform-origin:left bottom}
+/* ヒーロー：入道雲のような光 */
+.hero-bg::before{content:"";position:absolute;inset:0;z-index:1;
+  background:
+    radial-gradient(circle 180px at 80% 88%,rgba(255,255,255,.14),transparent 70%),
+    radial-gradient(circle 240px at 94% 72%,rgba(255,255,255,.1),transparent 70%),
+    radial-gradient(circle 140px at 66% 94%,rgba(255,255,255,.1),transparent 70%)}
+.title .x{color:var(--c2)}
+/* メンバーの背番号 */
+.mgrid{counter-reset:mg}
+.mg{counter-increment:mg}
+.mg::before{content:counter(mg,decimal-leading-zero);position:absolute;left:-6px;top:-20px;z-index:6;font-family:var(--f-d);font-size:3.4rem;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--c2);pointer-events:none}
+.mg-part{transform:skewX(-10deg)}
+.about-text h2 .h-b{color:var(--c1)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="tm.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+
+  /* コピーは「全力・部活・夏」寄り（文言は仮） */
+  Object.assign(DS.COPY, {
+    catch: '夏休みの初日みたいに、全力で生音。',
+    catchEn: 'Full volume. Full speed. Live.',
+    about: Object.assign({}, DS.COPY.about, {
+      p: '全力で走って、全力で笑って、全力で鳴らす。4人が鳴らす“いま”の音は、聴けば分かる。',
+      facts: ['LIVE BAND', '4 MEMBERS', 'FULL POWER']
+    }),
+    next: { tag: '// 02 NEXT LIVE', h: 'さあ、本番だ。', p: 'ひとりでも、はじめてでも。気になったら1分で予約。' },
+    ticker: ['FULL POWER', '青の季節', 'NEW LIVE 12.12 AKASAKA', '全部、生演奏。', 'NO.1 TO NO.4', 'DELICIOUS×SPY', 'FIFTEEN OVER TEN']
+  });
+
+  TM.render({page:'4d', name:'青の季節',
+    visual:`<div class="rec"><i></i>● LIVE @AKASAKA</div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>FULL</b><small>POWER</small></div></div>
+      <p class="note pk"><b>スタッフより</b>音源よりライブのほうが100倍いい。これはホント。</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+
+  const mark = (sel, word) => {
+    const el = $(sel);
+    if (el && el.innerHTML.includes(word)) el.innerHTML = el.innerHTML.replace(word, `<span class="hl">${word}</span>`);
+  };
+  mark('.lead', '全力');
+  mark('.about-text .h-b', '生演奏');
+  mark('#next .sec-head h2', '本番');
+  $$('.hl').forEach(h => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { h.classList.add('in'); io.disconnect(); } }), { threshold: 1 });
+    io.observe(h);
+  });
+
+  const NOTES = [
+    ['#next', 'ひとり参戦、大歓迎。', '2deg', 'pk'],
+    ['#members', 'ひとり3枚。背番号順にめくってね。', '-3deg', ''],
+    ['#schedule', '次の試合は12.12。', '3deg', 'pk']
+  ];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (head) {
+      const n = document.createElement('p');
+      n.className = 'note' + (cls ? ' ' + cls : '');
+      n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+    }
+  });
+
+  const hero = $('#hero'), bg = $('.hero-bg');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    bg.style.setProperty('--mx', (e.clientX - r.left) + 'px'); bg.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+</script>
+</body>
+</html>

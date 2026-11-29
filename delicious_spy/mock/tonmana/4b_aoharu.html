@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | トンマナ案4b「大人の青春」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tm-base.css">
+<style>
+/* =====================================================
+   トンマナ案4b「大人の青春」
+   案4「大人の蛍光」をベースに、放課後の青春感を足した版。
+   - 土台：黒板のような深い黒 ／ 蛍光イエロー ／ 太いグロテスク（案4と同じ）
+   - 青春：蛍光ピンクを2つ目のメインアクセントに昇格 ／ 夕焼けの光 ／ ノート罫線
+   - 手書き：見出しの手描き下線、付箋を3枚（ピンク・イエロー）
+   - 写真：最初からカラー＋フィルム粒子（案4はモノクロ）
+   色：黒板 #0F1211 ／ 蛍光イエロー #E8FF00 ／ 蛍光ピンク #FF5FA8 ／ 夕焼け #FFB36B ／ チョーク白 #F5F3EC
+   書体：Archivo Black ／ Zen Kaku Gothic New 900 ／ Yusei Magic（付箋・手書き風の差し込み）
+   ===================================================== */
+:root{
+  --bg:#0F1211;--fg:#F5F3EC;--c1:#E8FF00;--c2:#FF5FA8;--c3:#FFB36B;--mut:#9A9C96;--line:rgba(245,243,236,.14);
+  --f-d:'Archivo Black','Zen Kaku Gothic New',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Yusei Magic','Zen Kaku Gothic New',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{
+  font-weight:500;letter-spacing:.02em;
+  background:
+    radial-gradient(ellipse at 88% -5%,rgba(255,179,107,.16),transparent 55%),
+    radial-gradient(ellipse at 0% 100%,rgba(255,95,168,.08),transparent 50%),
+    var(--bg);
+}
+/* ノート罫線（黒板の上に薄く） */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(245,243,236,.035) 31px 32px)}
+
+/* 蛍光マーカー（見出しに引かれる・ピンク） */
+.hl{background:linear-gradient(transparent 80%,var(--c2) 80% 98%,transparent 98%) no-repeat 0 0/0% 100%;transition:background-size 1s cubic-bezier(.6,0,.2,1) .3s;color:inherit;padding:0 .08em}
+.in .hl,.hl.in,html.static .hl{background-size:100% 100%}
+
+.tag{font-family:var(--f-d);font-size:.78rem;letter-spacing:.2em;color:var(--c2)}
+.sec-head{border-top:1px dashed rgba(255,95,168,.45);padding-top:22px}
+/* 見出しの手描き下線 */
+.sec-head h2{font-family:var(--f-d);letter-spacing:-.01em;text-transform:uppercase;position:relative;display:inline-block}
+.sec-head h2::after{content:"";position:absolute;left:-3%;right:-3%;bottom:-.1em;height:.2em;background:var(--c2);border-radius:8px;transform:rotate(-1.2deg);opacity:.9}
+.sec-head p{color:var(--mut)}
+
+/* 付箋POP（ピンク／イエロー） */
+.note{position:absolute;font-family:var(--f-h);background:var(--c1);color:var(--bg);padding:10px 14px 12px;font-size:1rem;line-height:1.4;transform:rotate(var(--r,3deg));box-shadow:4px 6px 0 rgba(0,0,0,.6);max-width:230px;z-index:4}
+.note.pk{background:var(--c2);color:#fff}
+.note::before{content:"";position:absolute;left:50%;top:-10px;width:60px;height:18px;margin-left:-30px;background:rgba(255,255,255,.35)}
+.sec-head .note{right:0;top:18px}
+
+header.site{background:rgba(15,18,17,.84);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--f-d);letter-spacing:.02em}.logo b{color:var(--c2)}
+nav.pc{gap:20px}
+nav.pc a{font-family:var(--f-d);font-size:.74rem;letter-spacing:.16em;color:var(--mut);padding:4px 0}
+nav.pc a:hover{color:var(--c2)}
+nav.pc a.cta{background:var(--c1);color:var(--bg);padding:8px 18px;font-family:var(--f-j);font-weight:900;letter-spacing:.06em}
+.burger{background:transparent;color:var(--c2);border:1px solid var(--c2)}
+.drawer{background:var(--bg);border-bottom:1px solid var(--line)}.drawer a{font-family:var(--f-d);border-bottom:1px solid var(--line)}
+
+/* HERO：夕焼けの光 ＋ 写真 */
+.hero{padding-top:90px}
+.hero-bg{background:
+  linear-gradient(90deg,var(--bg) 0 38%,rgba(15,18,17,.6) 60%,rgba(15,18,17,.15)),
+  linear-gradient(205deg,rgba(255,179,107,.22),transparent 42%),
+  linear-gradient(0deg,rgba(255,95,168,.12),transparent 40%),
+  var(--hero-img) center/cover no-repeat}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle 260px at var(--mx,70%) var(--my,40%),transparent 0,rgba(15,18,17,.55) 100%);transition:background .1s}
+.eyebrow{font-family:var(--f-d);font-size:.76rem;letter-spacing:.18em;color:var(--c2);border:1px solid var(--c2);padding:4px 12px}
+.eyebrow i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c2);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.title{font-family:var(--f-d);text-transform:uppercase;letter-spacing:-.02em;font-size:clamp(3rem,8vw,7rem);line-height:.88}
+.title .x{color:var(--c2)}
+.lead{font-family:var(--f-j);font-weight:900;font-size:clamp(1.15rem,2.8vw,1.6rem);line-height:1.6}
+.lead small{font-family:var(--f-d);font-size:.72rem;letter-spacing:.1em;color:var(--mut);opacity:1}
+.nl{border:1px solid rgba(255,95,168,.45);background:rgba(15,18,17,.78);backdrop-filter:blur(6px)}
+.nl-body{padding:16px 20px}
+.nl-tag{font-family:var(--f-d);letter-spacing:.12em;color:var(--bg);background:var(--c1)}
+.nl-title{font-family:var(--f-d)}
+.nl-date{font-family:var(--f-d);color:var(--c1)}
+.nl-venue,.nl-time,.nl-price{color:#d4d2cb}
+.nl-cd{font-family:var(--f-d);color:var(--fg);letter-spacing:.06em}
+.nl-go{background:var(--c1);color:var(--bg);font-family:var(--f-j);font-weight:900}
+.nl-go:hover{background:var(--c2);color:#fff}
+.hero-links a{font-family:var(--f-d);font-size:.78rem;letter-spacing:.14em;color:var(--fg);border-bottom:2px solid var(--c2);padding-bottom:2px}
+.hero-visual{height:auto;min-height:420px}
+.rec{position:absolute;right:0;top:4%;font-family:var(--f-d);font-size:.8rem;letter-spacing:.14em;display:flex;gap:8px;align-items:center;color:#fff}
+.rec i{width:10px;height:10px;border-radius:50%;background:var(--c2);animation:blink 1s infinite}
+.hero-visual .note{right:4%;bottom:34%;--r:4deg;max-width:250px;font-size:1.08rem}
+.hero-visual .note b{font-family:var(--f-j);font-weight:900;display:block;font-size:.8rem;letter-spacing:.06em;margin-bottom:2px}
+.stats{position:absolute;left:0;bottom:4%;display:flex;gap:26px}
+.stats div{border-left:2px solid var(--c1);padding-left:12px}
+.stats b{display:block;font-family:var(--f-d);font-size:2rem;line-height:1}
+.stats small{font-size:.72rem;color:#d4d2cb;letter-spacing:.08em}
+
+/* ティッカー（黄・ピンク・白を交互に） */
+.tick{border-block:1px solid var(--line)}
+.tick span{font-family:var(--f-d);font-size:clamp(1.6rem,4vw,2.6rem);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(245,243,236,.5)}
+.tick span:nth-child(3n+1){color:var(--c1);-webkit-text-stroke:0}
+.tick span:nth-child(3n+2){color:var(--c2);-webkit-text-stroke:0}
+.tick span i{color:var(--c3);-webkit-text-stroke:0;font-size:.6em}
+
+/* ABOUT */
+.about-text h2{font-family:var(--f-j);font-weight:900}
+.about-text h2 .h-b{color:var(--c1)}
+.about-text p{color:#d4d2cb}
+.facts span{font-family:var(--f-d);font-size:.74rem;letter-spacing:.14em;border:1px solid rgba(255,95,168,.5);color:var(--fg)}
+.photos figure{overflow:hidden}
+/* 写真はカラーのまま、フィルム粒子をのせる */
+.photos img{filter:saturate(1.1) contrast(1.02) sepia(.07);transition:transform 1.2s,filter .6s}
+.photos figure::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px) 0 0/4px 4px;mix-blend-mode:overlay}
+.photos figure:hover img{transform:scale(1.04);filter:saturate(1.2)}
+.photos figure:nth-child(1){border-bottom:4px solid var(--c2)}
+.photos figure:nth-child(2){border-bottom:4px solid var(--c3)}
+.photos figcaption{font-family:var(--f-d);font-size:.66rem;letter-spacing:.16em;background:var(--bg);color:var(--c1)}
+
+/* NEXT LIVE */
+#next{background:linear-gradient(180deg,#121614,#0F1211)}
+.flyer{border:1px solid var(--line);padding:10px;background:#000}
+.ltitle{font-family:var(--f-d)}
+.ldate{font-family:var(--f-d);color:var(--c1)}
+.lsub,.lvenue{color:#d4d2cb}
+.cdl{font-family:var(--f-d);font-size:.74rem;letter-spacing:.16em;color:var(--mut)}
+.cd div{border:1px solid rgba(255,95,168,.35)}
+.cd b{font-family:var(--f-d)}.cd small{font-family:var(--f-d);letter-spacing:.14em;color:var(--mut)}
+/* 予約カードは「入部届」っぽく点線枠 */
+.rvcard{background:#121413;border:1px dashed rgba(255,95,168,.55)}
+.rv-head{border-bottom:1px dashed rgba(255,95,168,.45)}
+.rv-head b{font-family:var(--f-j);font-weight:900;font-size:1.3rem}
+.rv-head span{color:var(--c2);font-size:.78rem}
+.rv-lbl i{background:var(--c1);color:var(--bg);font-size:.8rem}
+.rv-t{border:1px solid var(--line)}
+.rv-t b{font-family:var(--f-d)}
+.rv-t.on{border-color:var(--c2);box-shadow:inset 0 0 0 1px var(--c2)}
+.rv-t.on b{color:var(--c2)}
+.rv-qty button{border:1px solid var(--line);background:transparent}
+.rv-qty button:hover{border-color:var(--c2);color:var(--c2)}
+.rv-qty output{font-family:var(--f-d)}
+.rv-sum{background:#181a19}
+.rv-total{border-top:1px dashed rgba(255,95,168,.45)}.rv-total b{font-family:var(--f-d);color:var(--c1)}
+.rv-btn{border:1px solid var(--line);background:transparent;color:var(--fg)}
+.rv-btn:hover{border-color:var(--c2);color:var(--c2)}
+.rv-btn.primary{background:var(--c1);color:var(--bg);border-color:var(--c1);font-family:var(--f-j);font-weight:900}
+.rv-btn.primary:hover{background:var(--c2);border-color:var(--c2);color:#fff}
+.rv-toast{background:var(--c2);color:#fff}
+details{border-bottom:1px solid var(--line)}
+summary{padding:14px 0}summary::after{color:var(--c2)}
+details p{padding:0 0 16px;color:#d4d2cb}
+
+/* MEMBERS：カラー写真。パートは手貼りシール風 */
+.mg-gal{background:#1a1a1a}
+.mg-gal img{filter:saturate(1.08) sepia(.05);transition:filter .6s,opacity .45s}
+.mg:hover .mg-gal img{filter:saturate(1.2)}
+.mg::after{content:"";position:absolute;left:0;bottom:-10px;height:3px;width:0;background:var(--c2);transition:width .5s}
+.mg:hover::after{width:100%}
+.mg-ph{background:#1a1a1a;font-family:var(--f-d);color:var(--mut);font-size:.8rem;letter-spacing:.14em}
+.mg-hint,.mg-count{font-family:var(--f-d);font-size:.66rem;letter-spacing:.14em;background:var(--bg);color:var(--c1)}
+.mg-dots{color:var(--c2)}.mg-dots i{height:2px;background:var(--line)}
+.mg-part{display:inline-block;font-family:var(--f-d);color:var(--bg);background:var(--c1);font-size:.74rem;letter-spacing:.14em;padding:1px 10px;margin-top:8px;transform:rotate(-2deg)}
+.mg-name{font-family:var(--f-j);font-weight:900}
+.mg-en{font-family:var(--f-d);font-size:.7rem;letter-spacing:.16em;color:var(--mut);opacity:1}
+
+/* SCHEDULE */
+.sc-tabs button{font-family:var(--f-d);font-size:.78rem;letter-spacing:.14em;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 4px;margin-right:14px}
+.sc-tabs button.on{color:var(--fg);border-color:var(--c2)}
+.sc-list{gap:0}
+.sc-row{border-bottom:1px solid var(--line);padding:22px 4px}
+.sc-row:hover{background:rgba(255,95,168,.08);padding-left:14px}
+.sc-dt{font-family:var(--f-d);text-align:left;padding:0}.sc-dt small{color:var(--c2);letter-spacing:.14em;font-family:var(--f-d)}
+.sc-go{font-family:var(--f-j);font-weight:900;color:var(--c1);font-size:.9rem}
+.btn{font-family:var(--f-d);font-size:.86rem;letter-spacing:.14em;border:1px solid var(--line);color:var(--fg)}
+.btn:hover{background:var(--c2);color:#fff;border-color:var(--c2)}
+footer{border-top:1px solid var(--line)}
+footer .logo{font-family:var(--f-d)}footer .logo b{color:var(--c2)}
+footer p{color:var(--mut)}
+.stk{background:rgba(15,18,17,.95);border-top:1px solid rgba(255,95,168,.45)}
+.stk-t b{color:var(--c1);font-family:var(--f-d)}
+.stk-b{background:var(--c1);color:var(--bg);font-family:var(--f-j);font-weight:900}
+@media(min-width:900px){.stk{border:1px solid rgba(255,95,168,.45)}}
+@media(max-width:980px){.hero-bg{background:linear-gradient(0deg,var(--bg) 0 45%,rgba(15,18,17,.5)),linear-gradient(0deg,rgba(255,95,168,.12),transparent 40%),var(--hero-img) center top/cover no-repeat}}
+@media(max-width:620px){.sec-head .note{position:relative;display:inline-block;right:auto;top:auto;margin-top:16px}.stats{gap:16px}.stats b{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="tm.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+
+  /* 案4との違いはコピー（青春寄りの言葉）。構成・機能は共通 */
+  Object.assign(DS.COPY, {
+    eyebrow: 'NEXT LIVE 12.12 SAT ／ 放課後、予約受付中',
+    catch: 'あの頃の衝動を、いま生音で。',
+    catchEn: 'Still restless. Still loud. Played live.',
+    about: Object.assign({}, DS.COPY.about, {
+      p: '打ち込みでも、懐かしさだけでもなく。4人が鳴らす“いま”の音で、あの頃の衝動をもう一度。デリスパのライブは、聴けば分かる。',
+      facts: ['LIVE BAND', '4 MEMBERS', 'AFTER SCHOOL']
+    }),
+    next: { tag: '// 02 NEXT LIVE', h: '放課後、ライブハウスへ。', p: 'ひとりでも、はじめてでも。気になったら1分で予約。' },
+    ticker: ['AFTER SCHOOL', '放課後のLIVE', 'NEW LIVE 12.12 AKASAKA', '全部、生演奏。', 'あの頃の衝動を', 'DELICIOUS×SPY', 'FIFTEEN OVER TEN']
+  });
+
+  TM.render({page:'4b', name:'大人の青春',
+    visual:`<div class="rec"><i></i>REC ● AFTER SCHOOL @AKASAKA</div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>放課後</b><small>AFTER SCHOOL</small></div></div>
+      <p class="note pk"><b>スタッフより</b>音源よりライブのほうが100倍いい。これはホント。</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+
+  /* 見出しのキーワードに蛍光マーカー */
+  const mark = (sel, word) => {
+    const el = $(sel);
+    if (el && el.innerHTML.includes(word)) {
+      el.innerHTML = el.innerHTML.replace(word, `<span class="hl">${word}</span>`);
+    }
+  };
+  mark('.lead', '衝動');
+  mark('.about-text .h-b', '生演奏');
+  mark('#next .sec-head h2', '放課後');
+  $$('.hl').forEach(h => {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) {
+        h.classList.add('in'); io.disconnect();
+      }
+    }), { threshold: 1 });
+    io.observe(h);
+  });
+
+  /* 付箋POPを3枚（ピンク・イエロー）。文言は仮 */
+  const NOTES = [
+    ['#next', 'ひとり参戦、大歓迎。', '2deg', 'pk'],
+    ['#members', 'ひとり3枚。ステージの顔と、放課後の顔。', '-3deg', ''],
+    ['#schedule', '迷ったら、まず12.12へ。', '3deg', 'pk']
+  ];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (head) {
+      const n = document.createElement('p');
+      n.className = 'note' + (cls ? ' ' + cls : '');
+      n.textContent = txt;
+      n.style.setProperty('--r', r);
+      head.appendChild(n);
+    }
+  });
+
+  /* メンバー写真はカラーのまま。ホバー／タップで少し鮮やかに */
+  $$('.mg').forEach(m => m.addEventListener('mgchange', () => m.classList.add('col')));
+
+  /* ヒーロー写真のスポットライト */
+  const hero = $('#hero'), bg = $('.hero-bg');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    bg.style.setProperty('--mx', (e.clientX - r.left) + 'px'); bg.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | トンマナ案4e「ルーズリーフ」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tm-base.css">
+<link rel="stylesheet" href="tm-aoharu.css">
+<style>
+/* =====================================================
+   トンマナ案4e「ルーズリーフ」
+   案4の黒×蛍光イエローを土台に、「授業中にノートの端へ書いたラクガキ」の青春感を足す。
+   - 全体は黒のまま。フライヤー＆予約カードだけ罫線入りの紙（ルーズリーフ）にして、赤ペンの書き込みを入れる
+   - メンバー写真は少し傾けた白フチ（卒アル・プリント写真風）＋マスキングテープ（蛍光イエロー）
+   - 色：黒 #0E0E0F ／ 蛍光イエロー #E8FF00（蛍光ペン）／ 赤ペン #FF4B4B ／ 青ペン #5C86FF
+   - 「実力派」は黒地の写真で、「青春」は紙と手書きで出し分ける
+   ===================================================== */
+:root{
+  --bg:#0E0E0F;--fg:#F4F2EC;--sub:#D2D0C8;--mut:#8F8E88;--line:rgba(244,242,236,.15);
+  --c1:#E8FF00;--c2:#FF4B4B;--c3:#5C86FF;--on1:#0E0E0F;--on2:#fff;
+  --panel:#121213;--panel2:#171718;--glass:rgba(14,14,15,.8);--hdr:rgba(14,14,15,.86);
+  --glow1:rgba(92,134,255,.12);--glow2:rgba(255,75,75,.06);--rule:rgba(244,242,236,.03);
+  --hero-l1:rgba(92,134,255,.18);--hero-l2:rgba(255,75,75,.1);
+  --ph-filter:contrast(1.04) saturate(1.05);--ph-hover:saturate(1.2);
+  --f-d:'Archivo Black','Zen Kaku Gothic New',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Yusei Magic','Zen Kaku Gothic New',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+.about-text h2 .h-b{color:var(--c1)}
+
+/* フライヤー＆予約カード：罫線入りの紙。中の色は変数を紙用に差し替える */
+.lcard,.rvcard{
+  --fg:#1d1d22;--sub:#3a3a42;--mut:#6b6b73;--line:rgba(30,40,90,.22);--panel2:#ECE8D8;--c2:#E23B3B;
+  --ln2:rgba(226,59,59,.5);--ln2s:rgba(226,59,59,.35);
+  position:relative;color:var(--fg);border:0;
+  background:
+    linear-gradient(90deg,transparent 14px,rgba(226,59,59,.5) 14px 16px,transparent 16px),
+    repeating-linear-gradient(to bottom,transparent 0 27px,rgba(80,120,220,.28) 27px 28px) 0 14px,
+    #FBF8EE;
+  box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.lcard{padding:22px 20px 22px 32px;rotate:-.8deg}
+.rvcard{rotate:.5deg}
+.rv-head{border-bottom-style:solid}
+.lcard .ldate,.rvcard .rv-total b{color:var(--c2)}
+.flyer{border:0;background:#fff;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.flyer::before{content:"";position:absolute;left:50%;top:-14px;width:84px;height:24px;margin-left:-42px;background:rgba(232,255,0,.6);transform:rotate(-3deg);z-index:2}
+/* 赤ペンの書き込み */
+.lcard::after{content:"要チェック！";position:absolute;right:-6px;top:-18px;font-family:var(--f-h);font-size:1.2rem;color:#fff;background:#E23B3B;padding:2px 14px;border-radius:999px;transform:rotate(6deg);box-shadow:3px 4px 0 rgba(0,0,0,.35)}
+
+/* メンバー：傾けた白フチ写真 ＋ テープ */
+.mg-gal{border:8px solid #F6F3EA;border-bottom-width:26px;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.mg:nth-child(odd) .mg-gal{rotate:-1.5deg}
+.mg:nth-child(even) .mg-gal{rotate:1.2deg}
+.mg::before{content:"";position:absolute;left:50%;top:-10px;width:64px;height:20px;margin-left:-32px;background:rgba(232,255,0,.6);transform:rotate(-3deg);z-index:6}
+.mg-name{font-family:var(--f-h);font-weight:400;font-size:1.5rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="tm.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+
+  /* コピーは「ノート・ラクガキ」寄り（文言は仮） */
+  Object.assign(DS.COPY, {
+    catch: 'ノートの端に書いた気持ちを、生音で。',
+    catchEn: 'Written in the margins. Played live.',
+    about: Object.assign({}, DS.COPY.about, {
+      p: '授業中にノートの端へ書いたような、まっすぐな気持ちを、4人の生音で。デリスパのライブは、聴けば分かる。',
+      facts: ['LIVE BAND', '4 MEMBERS', 'LOOSE-LEAF']
+    }),
+    next: { tag: '// 02 NEXT LIVE', h: '名前を書いて、会いにきて。', p: 'ひとりでも、はじめてでも。気になったら1分で予約。' },
+    ticker: ['NOTE TO SELF', '授業中のラクガキ', 'NEW LIVE 12.12 AKASAKA', '全部、生演奏。', 'BACK ROW DREAMS', 'DELICIOUS×SPY', 'FIFTEEN OVER TEN']
+  });
+
+  TM.render({page:'4e', name:'ルーズリーフ',
+    visual:`<div class="rec"><i></i>REC ● BACK ROW</div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>12.12</b><small>NEXT LIVE</small></div></div>
+      <p class="note pk"><b>スタッフより</b>音源よりライブのほうが100倍いい。これはホント。</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+
+  const mark = (sel, word) => {
+    const el = $(sel);
+    if (el && el.innerHTML.includes(word)) el.innerHTML = el.innerHTML.replace(word, `<span class="hl">${word}</span>`);
+  };
+  mark('.lead', '生音');
+  mark('.about-text .h-b', '生演奏');
+  mark('#next .sec-head h2', '会いにきて');
+  $$('.hl').forEach(h => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { h.classList.add('in'); io.disconnect(); } }), { threshold: 1 });
+    io.observe(h);
+  });
+
+  const NOTES = [
+    ['#next', 'ここに、名前を書いて。', '2deg', ''],
+    ['#members', 'ひとり3枚。めくると、素の顔。', '-3deg', 'pk'],
+    ['#schedule', '予定帳に、赤ペンで丸。', '3deg', '']
+  ];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (head) {
+      const n = document.createElement('p');
+      n.className = 'note' + (cls ? ' ' + cls : '');
+      n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+    }
+  });
+
+  const hero = $('#hero'), bg = $('.hero-bg');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    bg.style.setProperty('--mx', (e.clientX - r.left) + 'px'); bg.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+</script>
+</body>
+</html>

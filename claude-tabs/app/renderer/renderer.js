@@ -3,6 +3,7 @@ const tabs = new Map(); // tabId -> tab
 let activeId = null;
 let projects = [];
 let cursorProjects = [];
+let branches = {}; // プロジェクトのパス -> 現在のブランチ名
 let tabSeq = 0;
 
 const $ = (sel) => document.querySelector(sel);
@@ -157,7 +158,7 @@ function newTab(project, existing, { focus = true, activateNow = true, agent = '
     current: null, // 実行中のアシスタント吹き出し { el, raw }
     pendingCount: 0,
     renderQueued: false,
-    loaded: !existing || isCursor, // 過去の履歴を読み込み済みか（新規会話と Cursor は読み込み不要）
+    loaded: !existing, // 過去の履歴を読み込み済みか（新規会話は読み込み不要）
     loading: false,
     modelChoice: (existing && existing.model) || '', // 選択中のモデル別名（'' は既定）
     appliedChoice: (existing && existing.model) || '', // 直近の送信で実際に指定した別名
@@ -182,14 +183,14 @@ function newTab(project, existing, { focus = true, activateNow = true, agent = '
 }
 
 // 履歴から会話を開く。すでに開いていればそのタブに切り替える
-function openSession(project, info) {
+function openSession(project, info, agent = 'claude') {
   for (const tab of tabs.values()) {
     if (tab.sessionId === info.sessionId) {
       activate(tab.id);
       return tab;
     }
   }
-  return newTab(project, { sessionId: info.sessionId, title: info.title });
+  return newTab(project, { sessionId: info.sessionId, title: info.title, agent });
 }
 
 // 読み込み済みなら何もしない。読み込み中なら、その完了を待てる Promise を返す
@@ -206,7 +207,9 @@ async function doLoadHistory(tab, { full = false } = {}) {
   addNode(tab, el('div', 'msg info', '履歴を読み込み中…'));
   const loadingNode = tab.root.lastChild;
   try {
-    const { items, truncated, model } = await window.api.loadSessionMessages(tab.project.path, tab.sessionId, full);
+    const { items, truncated, model } = tab.agent === 'cursor'
+      ? await window.api.loadCursorMessages(tab.sessionId, full)
+      : await window.api.loadSessionMessages(tab.project.path, tab.sessionId, full);
     tab.truncated = truncated;
     if (model && !tab.modelActual) {
       tab.modelActual = model; // 履歴に記録された、この会話で最後に使われたモデル
@@ -290,12 +293,12 @@ function getHistoryState(project) {
   return historyState.get(project.path);
 }
 
-async function refreshHistory(project) {
+async function refreshHistory(project, kind = 'claude') {
   const hs = getHistoryState(project);
   hs.loading = true;
   renderChrome();
   try {
-    hs.sessions = await window.api.listSessions(project.path);
+    hs.sessions = kind === 'cursor' ? await window.api.listCursorSessions(project.path) : await window.api.listSessions(project.path);
   } catch (e) {
     hs.sessions = [];
   } finally {
@@ -387,7 +390,105 @@ window.api.onFocusTab((tabId) => {
 });
 
 // ---- 描画（サイドバー / タブバー / 入力欄） ----
+// ---- 会話の名前の変更 ----
+let renaming = null; // 名前を入力中のタブ ID（入力中は、再描画で入力欄が消えないよう描画を止める）
+
+function startRename(tab, spanEl) {
+  if (renaming) {
+    return;
+  }
+  renaming = tab.id;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'rename-input';
+  input.value = tab.title;
+  spanEl.replaceWith(input);
+  input.focus();
+  input.select();
+  let finished = false;
+  const finish = (commit) => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    renaming = null;
+    const next = input.value.trim().replace(/\s+/g, ' ');
+    if (commit && next && next !== tab.title) {
+      applyRename(tab, next);
+    }
+    renderChrome();
+  };
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    // 日本語入力の変換確定中の Enter は、名前の確定にしない
+    if (e.isComposing || e.keyCode === 229) {
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('dblclick', (e) => e.stopPropagation());
+}
+
+// 手動の名前を優先し、自動の名前（最初の指示の頭）で上書きしない。
+// Claude は会話の記録に保存する（履歴・検索・Claude Code 側にも反映）。Cursor はこのアプリのタブ名だけ
+function applyRename(tab, title) {
+  tab.title = title;
+  tab.titled = true;
+  if (tab.agent === 'cursor') {
+    return;
+  }
+  if (tab.sessionId && tab.status !== 'running' && tab.status !== 'waiting') {
+    saveRename(tab, title);
+  } else {
+    tab.pendingTitle = title; // 記録がまだ無い・書き込み中の会話は、返信が終わってから保存する
+  }
+}
+
+async function saveRename(tab, title) {
+  const r = await window.api.renameSession(tab.project.path, tab.sessionId, title);
+  if (!r.ok) {
+    addNode(tab, el('div', 'msg error', `会話の名前を保存できませんでした: ${r.message}`));
+    return;
+  }
+  if (getHistoryState(tab.project).open) {
+    refreshHistory(tab.project);
+  }
+  ensureAllSessions(true);
+}
+
+// クリックのたびに画面を描き直すので、ブラウザの dblclick は 2 回目に届かない。
+// 同じ会話の名前を 0.5 秒以内に 2 回クリックしたら、名前の変更を始める
+let lastNameClick = { id: null, at: 0 };
+
+function onTitleClick(tab, nameEl, ev) {
+  if (ev.target === nameEl) {
+    const now = Date.now();
+    if (lastNameClick.id === tab.id && now - lastNameClick.at < 500) {
+      lastNameClick = { id: null, at: 0 };
+      startRename(tab, nameEl);
+      return;
+    }
+    lastNameClick = { id: tab.id, at: now };
+    // すでに表示中の会話は描き直さない（2 回目のクリックを同じ要素で受けるため）
+    if (tab.id === activeId) {
+      return;
+    }
+  }
+  activate(tab.id);
+}
+
 function renderChrome() {
+  if (renaming) {
+    return;
+  }
   // サイドバー
   projectsEl.textContent = '';
   projectsEl.appendChild(el('div', 'section-head', 'Claude'));
@@ -442,27 +543,30 @@ function renderProject(project, kind) {
   }
   head.append(add);
   box.appendChild(head);
+  if (branches[project.path]) {
+    const branch = el('div', 'branch', `⎇ ${branches[project.path]}`);
+    branch.title = `現在のブランチ: ${branches[project.path]}`;
+    box.appendChild(branch);
+  }
   for (const tab of tabs.values()) {
     if (tab.project !== project || tab.agent !== kind) {
       continue;
     }
     const row = el('div', 'conv' + (tab.id === activeId ? ' active' : ''));
-    row.append(el('span', `status ${tab.status}`), el('span', 'title', tab.title));
-    row.addEventListener('click', () => activate(tab.id));
+    const rowTitle = el('span', 'title', tab.title);
+    rowTitle.title = 'ダブルクリックで名前を変更';
+    row.append(el('span', `status ${tab.status}`), rowTitle);
+    row.addEventListener('click', (ev) => onTitleClick(tab, rowTitle, ev));
     box.appendChild(row);
   }
 
-  // 履歴（開いていない過去の会話）。Cursor のプロジェクトは対象外
-  if (kind === 'cursor') {
-    projectsEl.appendChild(box);
-    return;
-  }
+  // 履歴（開いていない過去の会話）
   const hs = getHistoryState(project);
   const toggle = el('div', 'history-toggle', `${hs.open ? '▼' : '▶'} 履歴`);
   toggle.addEventListener('click', () => {
     hs.open = !hs.open;
     if (hs.open) {
-      refreshHistory(project);
+      refreshHistory(project, kind);
     } else {
       renderChrome();
     }
@@ -480,7 +584,7 @@ function renderProject(project, kind) {
       const row = el('div', 'history-row');
       row.title = s.title;
       row.append(el('span', 'title', s.title), el('span', 'time', formatTime(s.lastModified)));
-      row.addEventListener('click', () => openSession(project, s));
+      row.addEventListener('click', () => openSession(project, s, kind));
       box.appendChild(row);
     }
   }
@@ -503,8 +607,14 @@ function renderTabbarAndInput() {
     if (tab.agent === 'cursor') {
       t.append(el('span', 'agent-tag', 'Cursor'));
     }
-    t.append(el('span', 'title', `${tab.project.name} · ${tab.title}`), close);
-    t.addEventListener('click', () => activate(tab.id));
+    const tabTitle = el('span', 'title');
+    const tabName = el('span', 'tab-name', tab.title);
+    // タブの色でプロジェクトを見分けるので、名前にはプロジェクト名を付けない（ホバーで出す）
+    t.title = tab.project.name;
+    tabName.title = `${tab.project.name}\nダブルクリックで名前を変更`;
+    tabTitle.append(tabName);
+    t.append(tabTitle, close);
+    t.addEventListener('click', (ev) => onTitleClick(tab, tabName, ev));
     tabbarEl.appendChild(t);
   }
 
@@ -776,8 +886,12 @@ window.api.onEvent((ev) => {
       if (tab.agent !== 'cursor') {
         refreshUsage(false);
       }
-      if (tab.agent !== 'cursor' && getHistoryState(tab.project).open) {
-        refreshHistory(tab.project);
+      if (tab.pendingTitle && tab.sessionId) {
+        saveRename(tab, tab.pendingTitle);
+        tab.pendingTitle = null;
+      }
+      if (getHistoryState(tab.project).open) {
+        refreshHistory(tab.project, tab.agent);
       }
       break;
   }
@@ -1477,11 +1591,29 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---- ブランチ名の表示 ----
+// 5 秒ごとに全プロジェクトのブランチを読み直し、変わったときだけ描き直す
+// （Unity や別の窓でブランチを切り替えても反映される。.git/HEAD を読むだけなので軽い）
+async function refreshBranches() {
+  const paths = [...projects, ...cursorProjects].map((p) => p.path);
+  try {
+    const result = await window.api.getBranches(paths);
+    if (JSON.stringify(result) !== JSON.stringify(branches)) {
+      branches = result;
+      renderChrome();
+    }
+  } catch (e) {
+    // 取れなければ、前回の表示のまま
+  }
+}
+setInterval(refreshBranches, 5000);
+
 // ---- 起動 ----
 (async () => {
   refreshUsage(true);
   projects = await window.api.listProjects();
   cursorProjects = await window.api.listCursorProjects();
+  await refreshBranches();
   renderChrome();
 
   // 前回開いていたタブを復元する

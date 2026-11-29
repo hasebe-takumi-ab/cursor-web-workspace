@@ -10,7 +10,11 @@
     ['1', '1_vv_pop.html', 'ビレバンPOP'],
     ['2', '2_neon_chalk.html', '蛍光チョーク'],
     ['3', '3_heisei_deco.html', '平成デコ'],
-    ['4', '4_fluoro_pro.html', '大人の蛍光']
+    ['4', '4_fluoro_pro.html', '大人の蛍光'],
+    ['4b', '4b_aoharu.html', '大人の青春'],
+    ['4c', '4c_film.html', '放課後フィルム'],
+    ['4d', '4d_blue.html', '青の季節'],
+    ['4e', '4e_looseleaf.html', 'ルーズリーフ']
   ];
   window.TM = {
     render(opt) {

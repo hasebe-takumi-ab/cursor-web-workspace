@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | トンマナ案4c「放課後フィルム」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DotGothic16&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tm-base.css">
+<link rel="stylesheet" href="tm-aoharu.css">
+<style>
+/* =====================================================
+   トンマナ案4c「放課後フィルム」
+   案4の黒×蛍光イエローを土台に、「写ルンです」で撮った放課後の写真の質感を足す。
+   - 色：暖かい黒 #14100D ／ クリーム #F6EFE3 ／ 蛍光イエロー #E8FF00 ／ 日付印オレンジ #FF8A1F
+   - 質感：セピア寄りの写真・フィルムの縁・ビネット・光漏れ・日付印（DotGothic16）・ティッカーにスプロケット穴
+   - 手書き要素は控えめ（付箋は3枚）。「思い出の1枚」を前に出す
+   ===================================================== */
+:root{
+  --bg:#14100D;--fg:#F6EFE3;--sub:#DDD3C3;--mut:#A09685;--line:rgba(246,239,227,.15);
+  --c1:#E8FF00;--c2:#FF8A1F;--c3:#FFD27A;--on1:#14100D;--on2:#14100D;
+  --panel:#1A1511;--panel2:#201A15;--glass:rgba(20,16,13,.78);--hdr:rgba(20,16,13,.86);
+  --glow1:rgba(255,138,31,.2);--glow2:rgba(255,210,122,.07);--rule:transparent;
+  --hero-l1:rgba(255,138,31,.28);--hero-l2:rgba(255,210,122,.1);
+  --ph-filter:sepia(.28) saturate(1.1) contrast(1.04);--ph-hover:sepia(.1) saturate(1.2);
+  --f-d:'Archivo Black','Zen Kaku Gothic New',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Yusei Magic','Zen Kaku Gothic New',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-s:'DotGothic16','Zen Kaku Gothic New',monospace;
+}
+/* ヒーロー：ビネット ＋ 右端の光漏れ */
+.hero-bg::before{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(270deg,rgba(255,110,30,.38),transparent 16%),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55))}
+.rec{font-family:var(--f-s);color:var(--c2);font-size:1.05rem;letter-spacing:.12em;text-shadow:0 0 8px rgba(255,138,31,.7)}
+.rec i{background:var(--c2)}
+.title .x{color:var(--c2)}
+
+/* ティッカー：フィルムのスプロケット穴 */
+.tick{background:#0b0907;border-block:0}
+.tick .tr{padding:20px 0}
+.tick::before,.tick::after{content:"";position:absolute;left:0;right:0;height:8px;z-index:2;background:repeating-linear-gradient(90deg,var(--fg) 0 12px,transparent 12px 26px);opacity:.75;border-radius:2px}
+.tick::before{top:6px}.tick::after{bottom:6px}
+
+/* 写真：フィルムの縁と日付印 */
+.photos figure::before{content:"";position:absolute;inset:0;border:7px solid #0b0907;z-index:2;pointer-events:none}
+.photos figcaption{z-index:3;font-family:var(--f-s);font-size:.9rem;letter-spacing:.1em;background:transparent;color:var(--c2);text-shadow:0 0 6px rgba(255,138,31,.8);left:16px;bottom:14px}
+.mg-gal::after{content:"";position:absolute;inset:0;border:6px solid #0b0907;pointer-events:none;z-index:4}
+.about-text h2 .h-b{color:var(--c1)}
+.sec-head h2::after{height:.12em;bottom:-.06em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="tm.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+
+  /* コピーは「フィルム／思い出の1枚」寄り（文言は仮） */
+  Object.assign(DS.COPY, {
+    catch: 'いつかの放課後を、いま生音で。',
+    catchEn: 'Shot on film. Played live.',
+    about: Object.assign({}, DS.COPY.about, {
+      p: '懐かしい写真みたいに、でも止まってない。4人が鳴らす“いま”の音で、あの頃の空気をもう一度。デリスパのライブは、聴けば分かる。',
+      facts: ['LIVE BAND', '4 MEMBERS', 'FILM LOOK'],
+      cap: ["'26.06.28", "'25.10", "'26.04.05"]
+    }),
+    next: { tag: '// 02 NEXT LIVE', h: '次のワンカットは、ここで。', p: 'ひとりでも、はじめてでも。気になったら1分で予約。' },
+    ticker: ['SHOT ON LIVE', '放課後フィルム', 'NEW LIVE 12.12 AKASAKA', '全部、生演奏。', 'FILM × LIVE', 'DELICIOUS×SPY', 'FIFTEEN OVER TEN']
+  });
+
+  TM.render({page:'4c', name:'放課後フィルム',
+    visual:`<div class="rec"><i></i>▶ PLAY ／ AKASAKA</div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>12.12</b><small>NEXT SHOT</small></div></div>
+      <p class="note pk"><b>スタッフより</b>音源よりライブのほうが100倍いい。これはホント。</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+
+  const mark = (sel, word) => {
+    const el = $(sel);
+    if (el && el.innerHTML.includes(word)) el.innerHTML = el.innerHTML.replace(word, `<span class="hl">${word}</span>`);
+  };
+  mark('.lead', '放課後');
+  mark('.about-text .h-b', '生演奏');
+  mark('#next .sec-head h2', 'ここ');
+  $$('.hl').forEach(h => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { h.classList.add('in'); io.disconnect(); } }), { threshold: 1 });
+    io.observe(h);
+  });
+
+  const NOTES = [
+    ['#next', 'ピントは、ライブ当日に合わせよう。', '2deg', 'pk'],
+    ['#members', 'ひとり3枚。ベストショットは、あなたが決めて。', '-3deg', ''],
+    ['#schedule', '次のシャッターチャンスは12.12。', '3deg', 'pk']
+  ];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (head) {
+      const n = document.createElement('p');
+      n.className = 'note' + (cls ? ' ' + cls : '');
+      n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+    }
+  });
+
+  const hero = $('#hero'), bg = $('.hero-bg');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    bg.style.setProperty('--mx', (e.clientX - r.left) + 'px'); bg.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+</script>
+</body>
+</html>
