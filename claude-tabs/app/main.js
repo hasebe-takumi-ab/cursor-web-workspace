@@ -66,7 +66,7 @@ function imagePrompt(text, images, finished) {
   })();
 }
 
-async function runChat(sender, { tabId, cwd, sessionId, text, model, images }) {
+async function runChat(sender, { tabId, cwd, sessionId, text, model, images, permissionMode }) {
   if (runs.has(tabId)) {
     return;
   }
@@ -115,6 +115,8 @@ async function runChat(sender, { tabId, cwd, sessionId, text, model, images }) {
         includePartialMessages: true,
         systemPrompt: { type: 'preset', preset: 'claude_code' },
         canUseTool,
+        // 'auto' は分類器が権限確認を自動で判断する。'default' は毎回確認する
+        ...(['auto', 'acceptEdits'].includes(permissionMode) ? { permissionMode } : {}),
         // 動作確認時のみ、既存の許可設定を読まず、必ず権限確認が出る状態にする
         ...(process.env.CLAUDE_TABS_SELFTEST_CWD ? { settingSources: [] } : {}),
       },
@@ -801,6 +803,29 @@ function cursorItems(messages) {
 
 const cursorTitleCache = new Map(); // 会話ID@更新時刻 -> タイトル
 
+// Cursor の会話に付けた名前は、Cursor 本体のデータには書かず、このアプリ専用のファイルに持つ
+const CURSOR_TITLES_PATH = path.join(CONFIG_DIR, process.env.CLAUDE_TABS_SELFTEST_CWD ? 'cursor-titles.selftest.json' : 'cursor-titles.json');
+
+function loadCursorTitles() {
+  try {
+    return JSON.parse(fs.readFileSync(CURSOR_TITLES_PATH, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+ipcMain.handle('cursorSessions:rename', (_e, { sessionId, title }) => {
+  try {
+    const titles = loadCursorTitles();
+    titles[sessionId] = title;
+    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+    fs.writeFileSync(CURSOR_TITLES_PATH, JSON.stringify(titles, null, 2));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: String((e && e.message) || e) };
+  }
+});
+
 ipcMain.handle('cursorSessions:list', (_e, projectPath) => {
   const target = normalizePath(projectPath);
   const rows = [];
@@ -811,7 +836,11 @@ ipcMain.handle('cursorSessions:list', (_e, projectPath) => {
     }
   }
   rows.sort((a, b) => b.lastModified - a.lastModified);
+  const customTitles = loadCursorTitles();
   return rows.slice(0, 40).map((r) => {
+    if (customTitles[r.sessionId]) {
+      return { sessionId: r.sessionId, title: customTitles[r.sessionId], lastModified: r.lastModified, gitBranch: '' };
+    }
     const key = `${r.sessionId}@${r.lastModified}`;
     if (!cursorTitleCache.has(key)) {
       let title = '(無題)';
@@ -837,6 +866,29 @@ ipcMain.handle('cursorSessions:messages', (_e, { sessionId, full }) => {
   const items = cursorItems(readCursorMessages(found.dir));
   const truncated = !full && items.length > HISTORY_MAX_ITEMS;
   return { items: truncated ? items.slice(-HISTORY_MAX_ITEMS) : items, truncated, model: '' };
+});
+
+// Cursor タブの編集行から、ファイルを Sublime Text で開く（プロジェクトのフォルダの中だけ）
+ipcMain.handle('file:open', (_e, { projectPath, filePath }) => {
+  try {
+    const root = fs.realpathSync(projectPath);
+    const target = path.resolve(root, filePath);
+    if (!fs.existsSync(target)) {
+      return { ok: false, message: `ファイルがありません: ${target}` };
+    }
+    const real = fs.realpathSync(target);
+    if (real !== root && !real.startsWith(root + path.sep)) {
+      return { ok: false, message: 'プロジェクトのフォルダの外のファイルは開きません' };
+    }
+    const { execFile } = require('child_process');
+    return new Promise((resolve) => {
+      execFile('open', ['-a', 'Sublime Text', real], (err, _stdout, stderr) => {
+        resolve(err ? { ok: false, message: `Sublime Text で開けませんでした: ${(stderr || err.message).trim()}` } : { ok: true });
+      });
+    });
+  } catch (e) {
+    return { ok: false, message: String((e && e.message) || e) };
+  }
 });
 
 // 会話の名前は記録ファイルに保存される（履歴一覧・検索・Claude Code 側にも反映される）
@@ -1138,8 +1190,15 @@ function runSelfTest(win) {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(500);
       console.log('DOMPurify:', typeof DOMPurify, 'marked:', typeof marked);
-      document.querySelector('.project-head button').click();
-      document.querySelector('#input').value = 'selftest.txt というファイルを作成し、内容を hello にしてください。';
+      [...document.querySelectorAll('.project-head button')].find((b) => b.textContent === '＋').click();
+      document.querySelector('#input').value = ${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_TEXT || 'selftest.txt というファイルを作成し、内容を hello にしてください。')};
+      if (${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_PERMMODE || '')}) {
+        document.querySelector('#mode-chip').click();
+        const want = ${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_PERMMODE || '')};
+        const item = [...document.querySelectorAll('#mode-menu .model-item')].find((r) => r.innerText.includes(want));
+        item.click();
+        console.log('mode chip:', document.querySelector('#mode-chip').innerText);
+      }
       document.querySelector('#composer').requestSubmit();
       let clicked = 0;
       for (let i = 0; i < 150; i++) {
@@ -1367,6 +1426,50 @@ function runSelfTest(win) {
       localStorage.removeItem('claude-tabs.slashUsage');
     })()`;
     // 任意の文面を新規タブから送り、画面に出た本文を表示する（CLAUDE_TABS_SELFTEST_SEND、カンマ区切りで複数可）
+    // 長いコマンドの実行中に「■ 停止」が効くか（止まるまでの時間）を見る
+    const stopScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(500);
+      [...document.querySelectorAll('.project-head button')].find((b) => b.textContent === '＋').click();
+      document.querySelector('#input').value = 'Bashで次のコマンドをそのまま実行して（バックグラウンドにせず完了を待つ）: for i in $(seq 1 91); do sleep 1; done; echo finished91';
+      document.querySelector('#composer').requestSubmit();
+      for (let i = 0; i < 60 && !document.querySelector('.msg.tool'); i++) {
+        await sleep(500);
+      }
+      await sleep(4000);
+      console.log('stop pressed; running=', !!document.querySelector('.tab .status.running'));
+      const t0 = Date.now();
+      document.querySelector('#stop').click();
+      for (let i = 0; i < 120 && document.querySelector('.tab .status.running, .tab .status.waiting'); i++) {
+        await sleep(250);
+      }
+      console.log('stopped after ms:', Date.now() - t0, '| still running:', !!document.querySelector('.tab .status.running'));
+      console.log(document.querySelector('.chat.active').innerText.slice(-200));
+      await sleep(1500);
+    })()`;
+    const queueScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(500);
+      [...document.querySelectorAll('.project-head button')].find((b) => b.textContent === '＋').click();
+      const input = document.querySelector('#input');
+      input.value = '「一つ目」とだけ返して';
+      document.querySelector('#composer').requestSubmit();
+      await sleep(300);
+      console.log('submit label while running:', document.querySelector('#submit').innerText, '| disabled:', document.querySelector('#submit').disabled);
+      input.value = '「二つ目」とだけ返して';
+      document.querySelector('#composer').requestSubmit();
+      console.log('queue rows:', document.querySelectorAll('.queue-item').length, '|', (document.querySelector('.queue-item') || {}).innerText);
+      for (let i = 0; i < 120; i++) {
+        await sleep(1000);
+        if (!document.querySelector('.tab .status.running, .tab .status.waiting') && document.querySelectorAll('.msg.user').length >= 2 && !document.querySelector('.queue-item')) {
+          break;
+        }
+      }
+      await sleep(1500);
+      console.log('queue rows after:', document.querySelectorAll('.queue-item').length);
+      console.log('--- chat text ---');
+      console.log(document.querySelector('.chat.active').innerText);
+    })()`;
     const cmdScript = `(async () => {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(800);
@@ -1495,18 +1598,38 @@ function runSelfTest(win) {
       const cursorBox = findCursorBox();
       const rows = [...cursorBox.querySelectorAll('.history-row')];
       console.log('cursor history rows:', rows.length);
+      console.log('claude-section toggles:', JSON.stringify([...document.querySelectorAll('.project')].filter((p) => !findCursorBox() || p !== findCursorBox()).map((p) => (p.querySelector('.history-toggle') || {}).innerText)), '| claude rows:', document.querySelectorAll('.project:first-of-type .history-row').length);
       for (const r of rows) {
         console.log('  row:', r.innerText.replace(/\\n/g, ' | '));
       }
       if (rows.length > 0) {
-        rows[0].click();
+        rows[Number(${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_ROW || '0')})].click();
         await sleep(2500);
       }
       console.log('tab tag:', (document.querySelector('.tab .agent-tag') || {}).innerText, '| chip:', document.querySelector('#model-chip').innerText);
-      console.log('--- chat text ---');
-      console.log(document.querySelector('.chat.active').innerText.slice(0, 1200));
+      if (${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_OPENFILE || '')}) {
+        const cwd = tabs.get(activeId).project.path;
+        // 履歴の会話を順に開き、編集行のリンクを探す
+        console.log('file-links in chat:', document.querySelectorAll('.chat.active .file-link').length, '| first:', (document.querySelector('.chat.active .file-link') || {}).innerText);
+        console.log('outside:', JSON.stringify(await window.api.openFile(cwd, '/etc/hosts')));
+        console.log('traversal:', JSON.stringify(await window.api.openFile(cwd, '../../../etc/hosts')));
+        console.log('missing:', JSON.stringify(await window.api.openFile(cwd, 'nothing-here.txt')));
+        const link = document.querySelector('.chat.active .file-link');
+        if (link) {
+          link.click();
+          await sleep(2000);
+          console.log('error nodes after click:', document.querySelectorAll('.chat.active .msg.error').length, '|', [...document.querySelectorAll('.chat.active .msg.error')].map((n) => n.innerText).join(' / '));
+        }
+      }
+      if (${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_RENAME || '')}) {
+        applyRename(tabs.get(activeId), ${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_RENAME || '')});
+        await sleep(2000);
+        console.log('rows after rename:', JSON.stringify([...findCursorBox().querySelectorAll('.history-row')].map((r) => r.innerText.split('\\n')[0])));
+        console.log('list titles:', JSON.stringify((await window.api.listCursorSessions(tabs.get(activeId).project.path)).map((x) => x.title)));
+        console.log('tab title:', (document.querySelector('.tab.active .name') || document.querySelector('.tab .name') || {}).innerText);
+      }
     })()`;
-    const script = { cursorhistory: cursorHistoryScript, branch: branchScript, unity: unityScript, usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
+    const script = { stop: stopScript, queue: queueScript, cursorhistory: cursorHistoryScript, branch: branchScript, unity: unityScript, usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
     try {
       if (mode === 'rename') {
         // 本物のマウス操作（ダブルクリック）で名前を変える。タブで 1 回、サイドバーで 1 回

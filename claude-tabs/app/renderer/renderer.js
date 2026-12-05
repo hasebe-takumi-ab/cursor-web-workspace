@@ -15,6 +15,21 @@ const stopBtn = $('#stop');
 const submitBtn = $('#submit');
 const modelChipEl = $('#model-chip');
 const modelMenuEl = $('#model-menu');
+const queueEl = $('#queue');
+const modeChipEl = $('#mode-chip');
+const modeMenuEl = $('#mode-menu');
+
+// 権限の扱い。Auto は Bash も含めて確認なしで進める（危険な操作は分類器が止める）
+const MODE_OPTIONS = [
+  { value: 'auto', label: 'Auto（全自動）', desc: 'Bash も確認なしで実行' },
+  { value: 'acceptEdits', label: '編集のみ自動許可', desc: 'Bash などは確認' },
+  { value: 'default', label: '毎回確認する', desc: 'すべて確認' },
+];
+const DEFAULT_MODE = 'auto';
+function modeLabel(value) {
+  const opt = MODE_OPTIONS.find((o) => o.value === value);
+  return opt ? opt.label : value;
+}
 
 // ---- モデル ----
 // 別名で指定するので、モデルの世代が変わっても選択肢はそのまま使える
@@ -67,7 +82,16 @@ function modelChipText(tab) {
 function renderModelChip(tab, busy) {
   if (!tab) {
     modelMenuEl.hidden = true;
+    modeMenuEl.hidden = true;
+    modeChipEl.hidden = true;
     return;
+  }
+  // 権限の扱いは Claude のタブだけ（Cursor は常に確認なし）
+  modeChipEl.hidden = tab.agent === 'cursor';
+  modeChipEl.textContent = `権限: ${modeLabel(tab.permissionMode)}`;
+  modeChipEl.disabled = busy || tab.loading;
+  if (modeChipEl.disabled || modeChipEl.hidden) {
+    modeMenuEl.hidden = true;
   }
   if (tab.agent === 'cursor') {
     // Cursor のエージェントは、モデルの選択をこのアプリでは扱わない（Cursor 側の設定に従う）
@@ -111,6 +135,39 @@ function openModelMenu() {
   modelMenuEl.hidden = false;
 }
 
+function openModeMenu() {
+  const tab = tabs.get(activeId);
+  if (!tab || modeChipEl.disabled) {
+    return;
+  }
+  modeMenuEl.textContent = '';
+  for (const opt of MODE_OPTIONS) {
+    const row = el('div', 'model-item');
+    row.append(
+      el('span', 'check', tab.permissionMode === opt.value ? '✓' : ''),
+      el('span', null, opt.label),
+      el('span', 'ver', opt.desc)
+    );
+    row.addEventListener('click', () => {
+      tab.permissionMode = opt.value;
+      modeMenuEl.hidden = true;
+      renderChrome();
+      saveState();
+    });
+    modeMenuEl.appendChild(row);
+  }
+  modelMenuEl.hidden = true;
+  modeMenuEl.hidden = false;
+}
+
+modeChipEl.addEventListener('click', () => {
+  if (modeMenuEl.hidden) {
+    openModeMenu();
+  } else {
+    modeMenuEl.hidden = true;
+  }
+});
+
 modelChipEl.addEventListener('click', () => {
   if (modelMenuEl.hidden) {
     openModelMenu();
@@ -119,6 +176,9 @@ modelChipEl.addEventListener('click', () => {
   }
 });
 document.addEventListener('click', (e) => {
+  if (!modeMenuEl.hidden && !modeMenuEl.contains(e.target) && e.target !== modeChipEl) {
+    modeMenuEl.hidden = true;
+  }
   if (!modelMenuEl.hidden && !modelMenuEl.contains(e.target) && e.target !== modelChipEl) {
     modelMenuEl.hidden = true;
   }
@@ -161,12 +221,14 @@ function newTab(project, existing, { focus = true, activateNow = true, agent = '
     loaded: !existing, // 過去の履歴を読み込み済みか（新規会話は読み込み不要）
     loading: false,
     modelChoice: (existing && existing.model) || '', // 選択中のモデル別名（'' は既定）
+    permissionMode: (existing && existing.permissionMode) || DEFAULT_MODE, // 権限の扱い（次の送信から有効）
     appliedChoice: (existing && existing.model) || '', // 直近の送信で実際に指定した別名
     modelActual: null, // init で分かった実際のモデル ID
     truncated: false, // 履歴が直近の一部だけの表示か
     hasLiveMessages: false, // このアプリで新しく送信したか（履歴の描き直しを避ける判断に使う）
     loadPromise: null,
     hit: null, // 検索ヒットへのジャンプ状態 { query, marks, index }
+    queue: [], // 実行中に打ち込まれた、送信待ちの指示 { text, images }
     attachments: [], // 送信前の添付画像 { mediaType, data(base64), dataUrl }
   };
   if (isCursor) {
@@ -227,7 +289,7 @@ async function doLoadHistory(tab, { full = false } = {}) {
         tab.root.appendChild(node);
       } else {
         const node = el('div', 'msg tool');
-        node.append(el('b', null, item.name), document.createTextNode('  ' + summarizeTool(item.name, item.input)));
+        appendToolSummary(tab, node, item.name, item.input);
         tab.root.appendChild(node);
       }
     }
@@ -273,7 +335,7 @@ function saveState() {
   const state = {
     tabs: [...tabs.values()]
       .filter((t) => t.sessionId)
-      .map((t) => ({ projectPath: t.project.path, sessionId: t.sessionId, title: t.title, model: t.modelChoice, agent: t.agent })),
+      .map((t) => ({ projectPath: t.project.path, sessionId: t.sessionId, title: t.title, model: t.modelChoice, permissionMode: t.permissionMode, agent: t.agent })),
     activeSessionId: tabs.get(activeId) ? tabs.get(activeId).sessionId : null,
   };
   const json = JSON.stringify(state);
@@ -284,17 +346,18 @@ function saveState() {
 }
 
 // ---- 履歴一覧（サイドバー） ----
-const historyState = new Map(); // projectPath -> { open, loading, sessions }
+const historyState = new Map(); // 種別:projectPath -> { open, loading, sessions }（同じパスを Claude と Cursor の両方に置いても混ざらないよう、種別を含める）
 
-function getHistoryState(project) {
-  if (!historyState.has(project.path)) {
-    historyState.set(project.path, { open: false, loading: false, sessions: [] });
+function getHistoryState(project, kind = 'claude') {
+  const key = `${kind}:${project.path}`;
+  if (!historyState.has(key)) {
+    historyState.set(key, { open: false, loading: false, sessions: [] });
   }
-  return historyState.get(project.path);
+  return historyState.get(key);
 }
 
 async function refreshHistory(project, kind = 'claude') {
-  const hs = getHistoryState(project);
+  const hs = getHistoryState(project, kind);
   hs.loading = true;
   renderChrome();
   try {
@@ -442,9 +505,6 @@ function startRename(tab, spanEl) {
 function applyRename(tab, title) {
   tab.title = title;
   tab.titled = true;
-  if (tab.agent === 'cursor') {
-    return;
-  }
   if (tab.sessionId && tab.status !== 'running' && tab.status !== 'waiting') {
     saveRename(tab, title);
   } else {
@@ -453,13 +513,15 @@ function applyRename(tab, title) {
 }
 
 async function saveRename(tab, title) {
-  const r = await window.api.renameSession(tab.project.path, tab.sessionId, title);
+  const r = tab.agent === 'cursor'
+    ? await window.api.renameCursorSession(tab.sessionId, title)
+    : await window.api.renameSession(tab.project.path, tab.sessionId, title);
   if (!r.ok) {
     addNode(tab, el('div', 'msg error', `会話の名前を保存できませんでした: ${r.message}`));
     return;
   }
-  if (getHistoryState(tab.project).open) {
-    refreshHistory(tab.project);
+  if (getHistoryState(tab.project, tab.agent).open) {
+    refreshHistory(tab.project, tab.agent);
   }
   ensureAllSessions(true);
 }
@@ -561,7 +623,7 @@ function renderProject(project, kind) {
   }
 
   // 履歴（開いていない過去の会話）
-  const hs = getHistoryState(project);
+  const hs = getHistoryState(project, kind);
   const toggle = el('div', 'history-toggle', `${hs.open ? '▼' : '▶'} 履歴`);
   toggle.addEventListener('click', () => {
     hs.open = !hs.open;
@@ -622,7 +684,9 @@ function renderTabbarAndInput() {
   const active = tabs.get(activeId);
   const busy = !!active && (active.status === 'running' || active.status === 'waiting');
   stopBtn.hidden = !busy;
-  submitBtn.disabled = busy;
+  submitBtn.textContent = busy ? '待機に追加' : '送信';
+  submitBtn.title = busy ? '今の応答が終わったら自動で送ります' : '';
+  renderQueue();
   renderModelChip(active, busy);
   renderHitBar();
 }
@@ -709,9 +773,27 @@ function summarizeTool(name, input) {
 function addToolLine(tab, name, input) {
   flushAssistant(tab);
   const node = el('div', 'msg tool');
-  const b = el('b', null, name);
-  node.append(b, document.createTextNode('  ' + summarizeTool(name, input)));
+  appendToolSummary(tab, node, name, input);
   addNode(tab, node);
+}
+
+// ツール行の中身。Cursor タブの編集行は、パスをクリックして Sublime Text で開ける
+function appendToolSummary(tab, node, name, input) {
+  node.append(el('b', null, name), document.createTextNode('  '));
+  const filePath = input && typeof input.file_path === 'string' ? input.file_path : '';
+  if (tab.agent === 'cursor' && (name === 'Edit' || name === 'Write') && filePath) {
+    const link = el('span', 'file-link', filePath);
+    link.title = 'クリックで Sublime Text で開く';
+    link.addEventListener('click', async () => {
+      const r = await window.api.openFile(tab.project.path, filePath);
+      if (!r.ok) {
+        addNode(tab, el('div', 'msg error', r.message));
+      }
+    });
+    node.appendChild(link);
+    return;
+  }
+  node.appendChild(document.createTextNode(summarizeTool(name, input)));
 }
 
 // ---- 権限確認 / AskUserQuestion ----
@@ -890,8 +972,15 @@ window.api.onEvent((ev) => {
         saveRename(tab, tab.pendingTitle);
         tab.pendingTitle = null;
       }
-      if (getHistoryState(tab.project).open) {
+      if (getHistoryState(tab.project, tab.agent).open) {
         refreshHistory(tab.project, tab.agent);
+      }
+      if (ev.aborted) {
+        // 停止したときは、待機中の指示も送らない
+        tab.queue = [];
+        renderQueue();
+      } else {
+        sendNextQueued(tab);
       }
       break;
   }
@@ -903,9 +992,51 @@ function send() {
   const images = tab ? tab.attachments : [];
   // 画像だけで送るときは、決まった一文を添える
   const text = inputEl.value.trim() || (images.length > 0 ? '添付した画像を確認してください' : '');
-  if (!tab || !text || tab.loading || tab.status === 'running' || tab.status === 'waiting') {
+  if (!tab || !text || tab.loading) {
     return;
   }
+  inputEl.value = '';
+  tab.attachments = [];
+  renderAttachments();
+  if (tab.status === 'running' || tab.status === 'waiting') {
+    // 実行中の指示は待機列に積み、今の応答が終わったら自動で送る
+    tab.queue.push({ text, images });
+    renderQueue();
+    return;
+  }
+  dispatch(tab, text, images);
+}
+
+// 待機列の先頭を送る（応答の完了時に呼ぶ）
+function sendNextQueued(tab) {
+  const next = tab.queue.shift();
+  renderQueue();
+  if (next) {
+    dispatch(tab, next.text, next.images);
+  }
+}
+
+function renderQueue() {
+  const tab = tabs.get(activeId);
+  queueEl.textContent = '';
+  const queue = tab ? tab.queue : [];
+  queueEl.hidden = queue.length === 0;
+  queue.forEach((item, index) => {
+    const row = el('div', 'queue-item');
+    const label = item.text.replace(/\s+/g, ' ').slice(0, 60) + (item.images.length > 0 ? `（画像${item.images.length}枚）` : '');
+    const cancel = el('button', null, '✕');
+    cancel.type = 'button';
+    cancel.title = '待機中の指示を取り消す';
+    cancel.addEventListener('click', () => {
+      tab.queue.splice(index, 1);
+      renderQueue();
+    });
+    row.append(el('span', 'queue-label', `待機中: ${label}`), cancel);
+    queueEl.appendChild(row);
+  });
+}
+
+function dispatch(tab, text, images) {
   if (!tab.titled) {
     tab.title = text.replace(/\s+/g, ' ').slice(0, 24);
     tab.titled = true;
@@ -916,9 +1047,6 @@ function send() {
   }
   addUser(tab, text, images);
   tab.lastText = '';
-  inputEl.value = '';
-  tab.attachments = [];
-  renderAttachments();
   setStatus(tab, 'running');
   tab.appliedChoice = tab.modelChoice;
   tab.hasLiveMessages = true;
@@ -929,6 +1057,7 @@ function send() {
     sessionId: tab.sessionId,
     text,
     model: tab.modelChoice,
+    permissionMode: tab.permissionMode,
     images: images.map((img) => ({ mediaType: img.mediaType, data: img.data })),
   });
 }
@@ -1624,7 +1753,7 @@ setInterval(refreshBranches, 5000);
     if (!project) {
       continue;
     }
-    const tab = newTab(project, { sessionId: entry.sessionId, title: entry.title, model: entry.model, agent: entry.agent }, { activateNow: false });
+    const tab = newTab(project, { sessionId: entry.sessionId, title: entry.title, model: entry.model, permissionMode: entry.permissionMode, agent: entry.agent }, { activateNow: false });
     if (entry.sessionId === saved.activeSessionId) {
       activeTab = tab;
     }
