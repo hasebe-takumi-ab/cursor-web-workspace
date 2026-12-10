@@ -868,8 +868,16 @@ ipcMain.handle('cursorSessions:messages', (_e, { sessionId, full }) => {
   return { items: truncated ? items.slice(-HISTORY_MAX_ITEMS) : items, truncated, model: '' };
 });
 
-// Cursor タブの編集行から、ファイルを Sublime Text で開く（プロジェクトのフォルダの中だけ）
-ipcMain.handle('file:open', (_e, { projectPath, filePath }) => {
+// 編集行のパスをクリックしたとき、ファイルを開く（プロジェクトのフォルダの中だけ）。
+// Claude タブは Unity プロジェクトとして Rider で（.sln を指定）、Cursor タブは Sublime Text で開く
+const RIDER_BIN = '/Applications/Rider.app/Contents/MacOS/rider';
+
+function findSolution(root) {
+  const slns = fs.readdirSync(root).filter((f) => f.endsWith('.sln'));
+  return slns.find((f) => f === `${path.basename(root)}.sln`) || slns[0] || null;
+}
+
+ipcMain.handle('file:open', (_e, { projectPath, filePath, agent }) => {
   try {
     const root = fs.realpathSync(projectPath);
     const target = path.resolve(root, filePath);
@@ -880,7 +888,23 @@ ipcMain.handle('file:open', (_e, { projectPath, filePath }) => {
     if (real !== root && !real.startsWith(root + path.sep)) {
       return { ok: false, message: 'プロジェクトのフォルダの外のファイルは開きません' };
     }
-    const { execFile } = require('child_process');
+    const { execFile, spawn } = require('child_process');
+    if (agent !== 'cursor') {
+      const sln = findSolution(root);
+      if (!sln) {
+        return { ok: false, message: `.sln が見つかりません（Unity プロジェクトとして開けません）: ${root}` };
+      }
+      if (!fs.existsSync(RIDER_BIN)) {
+        return { ok: false, message: `Rider が見つかりません: ${RIDER_BIN}` };
+      }
+      // Rider の起動コマンドは、起動中は待たされることがあるので、切り離して実行する
+      return new Promise((resolve) => {
+        const child = spawn(RIDER_BIN, [path.join(root, sln), real], { detached: true, stdio: 'ignore' });
+        child.on('error', (err) => resolve({ ok: false, message: `Rider で開けませんでした: ${err.message}` }));
+        child.unref();
+        setTimeout(() => resolve({ ok: true }), 300);
+      });
+    }
     return new Promise((resolve) => {
       execFile('open', ['-a', 'Sublime Text', real], (err, _stdout, stderr) => {
         resolve(err ? { ok: false, message: `Sublime Text で開けませんでした: ${(stderr || err.message).trim()}` } : { ok: true });
@@ -1614,6 +1638,8 @@ function runSelfTest(win) {
         console.log('outside:', JSON.stringify(await window.api.openFile(cwd, '/etc/hosts')));
         console.log('traversal:', JSON.stringify(await window.api.openFile(cwd, '../../../etc/hosts')));
         console.log('missing:', JSON.stringify(await window.api.openFile(cwd, 'nothing-here.txt')));
+        console.log('claude-no-sln:', JSON.stringify(await window.api.openFile(cwd, 'agenttest.txt', 'claude')));
+        console.log('claude-outside:', JSON.stringify(await window.api.openFile(cwd, '/etc/hosts', 'claude')));
         const link = document.querySelector('.chat.active .file-link');
         if (link) {
           link.click();

@@ -777,15 +777,15 @@ function addToolLine(tab, name, input) {
   addNode(tab, node);
 }
 
-// ツール行の中身。Cursor タブの編集行は、パスをクリックして Sublime Text で開ける
+// ツール行の中身。編集行のパスは、クリックで開ける（Claude は Rider、Cursor は Sublime Text）
 function appendToolSummary(tab, node, name, input) {
   node.append(el('b', null, name), document.createTextNode('  '));
   const filePath = input && typeof input.file_path === 'string' ? input.file_path : '';
-  if (tab.agent === 'cursor' && (name === 'Edit' || name === 'Write') && filePath) {
+  if ((name === 'Edit' || name === 'Write') && filePath) {
     const link = el('span', 'file-link', filePath);
-    link.title = 'クリックで Sublime Text で開く';
+    link.title = tab.agent === 'cursor' ? 'クリックで Sublime Text で開く' : 'クリックで Rider（Unity プロジェクト）で開く';
     link.addEventListener('click', async () => {
-      const r = await window.api.openFile(tab.project.path, filePath);
+      const r = await window.api.openFile(tab.project.path, filePath, tab.agent);
       if (!r.ok) {
         addNode(tab, el('div', 'msg error', r.message));
       }

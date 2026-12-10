@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld('api', {
   focusUnity: (projectPath) => ipcRenderer.invoke('unity:focus', projectPath),
   renameSession: (dir, sessionId, title) => ipcRenderer.invoke('sessions:rename', { dir, sessionId, title }),
   renameCursorSession: (sessionId, title) => ipcRenderer.invoke('cursorSessions:rename', { sessionId, title }),
-  openFile: (projectPath, filePath) => ipcRenderer.invoke('file:open', { projectPath, filePath }),
+  openFile: (projectPath, filePath, agent) => ipcRenderer.invoke('file:open', { projectPath, filePath, agent }),
   getBranches: (paths) => ipcRenderer.invoke('git:branches', paths),
   getUsage: () => ipcRenderer.invoke('usage:get'),
   listCommands: (cwd) => ipcRenderer.invoke('commands:list', cwd),
