@@ -1278,10 +1278,10 @@ function runSelfTest(win) {
         await sleep(100);
       };
       await sleep(500);
-      document.querySelector('.project-head button').click();
+      [...document.querySelectorAll('.project-head button')].find((b) => b.textContent === '＋').click();
       console.log('1. new tab        :', chip().innerText, '| disabled =', chip().disabled);
-      await pick('Sonnet');
-      console.log('2. picked Sonnet  :', chip().innerText);
+      await pick(${JSON.stringify(process.env.CLAUDE_TABS_SELFTEST_MODELPICK || 'Sonnet')});
+      console.log('2. picked         :', chip().innerText);
       document.querySelector('#input').value = '1 とだけ返してください。';
       document.querySelector('#composer').requestSubmit();
       await sleep(200);
@@ -1451,6 +1451,30 @@ function runSelfTest(win) {
     })()`;
     // 任意の文面を新規タブから送り、画面に出た本文を表示する（CLAUDE_TABS_SELFTEST_SEND、カンマ区切りで複数可）
     // 長いコマンドの実行中に「■ 停止」が効くか（止まるまでの時間）を見る
+    // タブが多いとき、開いたタブがタブバーの見える位置に来るか
+    const tabscrollScript = `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(500);
+      const bar = document.querySelector('#tabbar');
+      const plus = [...document.querySelectorAll('.project-head button')].find((b) => b.textContent === '＋');
+      const visible = (node) => {
+        const a = node.getBoundingClientRect();
+        const b = bar.getBoundingClientRect();
+        return a.left >= b.left - 1 && a.right <= b.right + 1;
+      };
+      for (let i = 0; i < 14; i++) {
+        plus.click();
+        await sleep(50);
+      }
+      console.log('tabs:', document.querySelectorAll('.tab').length, '| overflow:', bar.scrollWidth > bar.clientWidth, '| 最後に開いたタブが見える:', visible(document.querySelector('.tab.active')));
+      document.querySelectorAll('.tab')[0].click();
+      await sleep(100);
+      console.log('先頭のタブに切り替え -> 見える:', visible(document.querySelector('.tab.active')), '| scrollLeft:', bar.scrollLeft);
+      bar.scrollLeft = 300;
+      const before = bar.scrollLeft;
+      renderChrome();
+      console.log('同じタブのまま再描画 -> scrollLeft:', before, '->', bar.scrollLeft);
+    })()`;
     const stopScript = `(async () => {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(500);
@@ -1655,7 +1679,7 @@ function runSelfTest(win) {
         console.log('tab title:', (document.querySelector('.tab.active .name') || document.querySelector('.tab .name') || {}).innerText);
       }
     })()`;
-    const script = { stop: stopScript, queue: queueScript, cursorhistory: cursorHistoryScript, branch: branchScript, unity: unityScript, usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
+    const script = { tabscroll: tabscrollScript, stop: stopScript, queue: queueScript, cursorhistory: cursorHistoryScript, branch: branchScript, unity: unityScript, usage: usageScript, image: imageScript, cursor: cursorScript, cmd: cmdScript, slash: slashScript, history: historyScript, restore: restoreScript, write: writeScript, notify: notifyScript, model: modelScript, search: searchScript, jump: jumpScript }[mode];
     try {
       if (mode === 'rename') {
         // 本物のマウス操作（ダブルクリック）で名前を変える。タブで 1 回、サイドバーで 1 回

@@ -653,12 +653,21 @@ function renderProject(project, kind) {
   projectsEl.appendChild(box);
 }
 
+// タブバーを作り直す前のスクロール位置と、そのときのアクティブなタブ
+let tabbarScrollLeft = 0;
+let tabbarShownId = null;
+
 function renderTabbarAndInput() {
   renderAttachments();
-  // タブバー
+  // タブバー（作り直すとスクロール位置が戻るので、前の位置を覚えておく）
+  tabbarScrollLeft = tabbarEl.scrollLeft;
   tabbarEl.textContent = '';
+  let activeTabEl = null;
   for (const tab of tabs.values()) {
     const t = el('div', 'tab' + (tab.id === activeId ? ' active' : ''));
+    if (tab.id === activeId) {
+      activeTabEl = t;
+    }
     t.style.setProperty('--tab-color', tab.project.color);
     const close = el('button', 'close', '×');
     close.addEventListener('click', (ev) => {
@@ -679,6 +688,14 @@ function renderTabbarAndInput() {
     t.addEventListener('click', (ev) => onTitleClick(tab, tabName, ev));
     tabbarEl.appendChild(t);
   }
+  if (activeTabEl && activeId !== tabbarShownId) {
+    // 開いたタブ・切り替えたタブは、見える位置までスクロールする
+    activeTabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  } else {
+    // アクティブなタブが同じ更新では、スクロール位置を動かさない
+    tabbarEl.scrollLeft = tabbarScrollLeft;
+  }
+  tabbarShownId = activeId;
 
   // 入力欄
   const active = tabs.get(activeId);
