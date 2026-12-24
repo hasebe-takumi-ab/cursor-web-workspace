@@ -42,7 +42,7 @@ nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
 .hero-main{min-width:0;position:relative;z-index:3}
 .kicker{display:inline-block;border:2px solid var(--red);color:var(--red);font-family:var(--f-d);font-size:.74rem;letter-spacing:.12em;padding:4px 12px}
 .title{font-family:var(--f-d);font-weight:400;font-size:clamp(3.6rem,8.4vw,6.4rem);line-height:.9;margin:16px 0;overflow:visible}
-.title span{display:block;white-space:nowrap}
+.title span{display:block;white-space:nowrap;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 0 14px rgba(255,255,255,.95)}
 .title .x{color:var(--red);font-style:normal}
 .lead{font-weight:800;font-size:clamp(1.15rem,2.8vw,1.6rem);line-height:1.6}
 .lead span{display:inline}
@@ -58,6 +58,7 @@ nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
 .hero-visual{position:relative;height:560px;z-index:2}
 .hero-photo{position:absolute;inset:4% 0 18% 0;overflow:hidden;border:3px solid #111;background:#111}
 .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero-photo::after{content:"";position:absolute;inset:0 auto 0 0;width:46%;background:linear-gradient(90deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.34) 58%,transparent 100%);pointer-events:none}
 .hero-note{position:absolute;right:4%;bottom:36%;z-index:4;max-width:230px;background:var(--lemon);color:#111;border:2px solid #111;padding:10px 14px 12px;font-weight:800;line-height:1.45;transform:rotate(4deg)}
 .popword{position:absolute;left:0;bottom:8%;display:flex;flex-direction:column;font-family:var(--f-a);font-size:clamp(2.6rem,5.2vw,4.2rem);line-height:.8;letter-spacing:.02em;color:var(--red);text-shadow:4px 4px 0 #111;z-index:3}
 .member-sec{padding:56px 0 48px}
@@ -186,6 +187,8 @@ html.clean .r5n{display:none}
   .hero-live{margin-top:18px}
   .hero-visual{height:auto;padding-bottom:28px}
   .hero-photo{position:relative;inset:auto;height:46vh;min-height:260px}
+  .hero-photo::after{display:none}
+  .title span{-webkit-text-stroke:0;text-shadow:none}
   .hero-note{right:10px;bottom:auto;top:18px;max-width:200px;font-size:.86rem}
   .popword{left:16px;right:auto;bottom:36px;font-size:2.15rem}
   .live,.bio,.release,.pcard{grid-template-columns:1fr}
