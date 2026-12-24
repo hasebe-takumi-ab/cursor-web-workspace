@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | POPトンマナ案5「POWER OF POP」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pop-base.css">
+<link rel="stylesheet" href="pop-skin.css">
+<style>
+/* =====================================================
+   案5「POWER OF POP」
+   THE POWER OF POP を、そのまま顔にする。
+   白・黒・ポップレッド・レモン。一目で覚えられるグラフィック。
+   色：白 #FFFFFF ／ 黒 #111111 ／ ポップ #FF2D55 ／ レモン #FFE500 ／ ブルー #2D5BFF
+   書体：Dela Gothic One ／ Anton ／ Zen Kaku Gothic New
+   ===================================================== */
+:root{
+  --bg:#FFFFFF;--fg:#111111;--sub:#333;--mut:#6B6B6B;--line:#111;
+  --c1:#FF2D55;--c2:#111111;--c3:#FFE500;--on1:#fff;--on2:#fff;
+  --panel:#FFF7F8;--panel2:#F4F4F4;--glass:rgba(255,255,255,.92);--hdr:rgba(255,255,255,.94);
+  --glow1:rgba(255,45,85,.08);--glow2:rgba(255,229,0,.16);
+  --hero-l1:rgba(255,45,85,.08);--hero-l2:rgba(255,229,0,.12);
+  --ph-filter:contrast(1.08) saturate(1.05);--ph-hover:none;
+  --radius:0px;--bw:2px;
+  --f-d:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Dela Gothic One',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{font-weight:500}
+.blocks{position:fixed;inset:0;pointer-events:none;z-index:0}
+.blocks i{position:absolute;display:block}
+.blocks i:nth-child(1){right:0;top:0;width:18vw;height:18vw;background:var(--c3)}
+.blocks i:nth-child(2){left:0;bottom:18%;width:8vw;height:28vh;background:var(--c1)}
+.title{font-family:var(--f-d);text-transform:uppercase}
+.title .t1,.title .t2{display:block}
+.lead small{font-family:'Anton',sans-serif;font-size:1.05rem;letter-spacing:.08em;color:var(--c1)}
+.hero-photo{position:absolute;inset:4% 0 22% 0;border:3px solid #111;overflow:hidden}
+.hero-photo img{width:100%;height:100%;object-fit:cover}
+.popword{position:absolute;left:0;bottom:8%;font-family:'Anton',sans-serif;font-size:clamp(3.4rem,10vw,7rem);line-height:.8;letter-spacing:.02em;color:var(--c1);text-shadow:4px 4px 0 #111}
+.tick{background:#111;border-color:#111}
+.tick span{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.45)}
+.tick span:nth-child(3n+1){color:var(--c3);-webkit-text-stroke:0}
+.tick span:nth-child(3n+2){color:#fff;-webkit-text-stroke:0}
+.sec-head{border-top:4px solid #111}
+.sec-head h2{text-transform:uppercase}
+#about{background:var(--c3)}
+#members{background:#111;color:#fff}
+#members .sec-head{border-color:#fff}
+#members .sec-head p,#members .mg-en{color:#bbb}
+#members .mg-name{color:#fff}
+#sns{background:var(--c1);color:#fff}
+#sns .sec-head{border-color:#fff}
+#sns .sec-head p,#sns .tag{color:#fff}
+#sns .btn{border-color:#fff;color:#fff}
+#sns .btn:hover{background:#fff;color:var(--c1)}
+.note{background:var(--c3);color:#111;border:2px solid #111}
+.note.alt{background:var(--c1);color:#fff;border-color:#111}
+.mg-gal{border:2px solid #fff}
+.rvcard,.flyer,.nl{border-width:2px}
+.nl-go,nav.pc a.cta,.rv-btn.primary,.stk-b{background:var(--c1);color:#fff}
+.logo b{color:var(--c1)}
+footer{background:#111;color:#fff}
+footer p{color:#aaa}
+</style>
+</head>
+<body>
+<div class="blocks" aria-hidden="true"><i></i><i></i></div>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="pop.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  POP.render({page:'5', name:'POWER OF POP',
+    visual:`<div class="hero-photo"><img src="${DS.PHOTO.live1}" alt=""></div>
+      <div class="popword">POP</div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>POP</b><small>POWER</small></div></div>
+      <p class="note"><b>スタッフより</b>音源よりライブのほうがいい。（仮）</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+  const NOTES = [['#next','1分で予約。','0deg',''],['#schedule','まずは12.12。','0deg','alt']];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (!head) return;
+    const n = document.createElement('p'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | POPトンマナ案2「エトワール」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pop-base.css">
+<link rel="stylesheet" href="pop-skin.css">
+<style>
+/* =====================================================
+   案2「エトワール」ÉTOILE
+   今のライブの空間を、もっと大きく。たくさんの人とつながる。
+   夜の会場に小さな光が集まって、星座になるイメージ。
+   色：夜 #0B1020 ／ 星の金 #E8C872 ／ 舞台の薔薇 #F3A6B8 ／ 生成り #F4EFE4
+   書体：Cormorant Garamond ／ Shippori Mincho ／ Zen Kaku Gothic New
+   ===================================================== */
+:root{
+  --bg:#0B1020;--fg:#F4EFE4;--sub:#C9C2B4;--mut:#8E887C;--line:rgba(244,239,228,.14);
+  --c1:#E8C872;--c2:#F3A6B8;--c3:#9BB7E8;--on1:#0B1020;--on2:#0B1020;
+  --panel:#10182C;--panel2:#162038;--glass:rgba(11,16,32,.78);--hdr:rgba(11,16,32,.86);
+  --glow1:rgba(232,200,114,.16);--glow2:rgba(243,166,184,.1);
+  --hero-l1:rgba(232,200,114,.18);--hero-l2:rgba(243,166,184,.12);
+  --ph-filter:saturate(.95) contrast(1.06) brightness(.92);--ph-hover:none;
+  --radius:2px;--bw:1px;
+  --f-d:'Cormorant Garamond','Shippori Mincho',serif;
+  --f-j:'Shippori Mincho','Hiragino Mincho ProN',serif;
+  --f-h:'Shippori Mincho',serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{font-weight:500}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:1}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#F4EFE4;opacity:.55;box-shadow:0 0 8px #E8C872}
+.title{font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.lead{font-weight:700}
+.sec-head h2{font-family:var(--f-j);font-weight:700;letter-spacing:.04em}
+.about-text h2{font-weight:700}
+.logo,.nl-title,.ltitle,.mg-name,footer .logo{font-family:var(--f-j)}
+.constellation{position:absolute;inset:0 0 22% 0;z-index:3;pointer-events:none}
+.constellation svg{width:100%;height:100%}
+.constellation .star{fill:#E8C872;cursor:pointer;pointer-events:auto}
+.constellation .star:hover,.constellation .star.on{fill:#F3A6B8}
+.constellation line{stroke:rgba(232,200,114,.55);stroke-width:1}
+.hero-photo{position:absolute;right:0;bottom:18%;width:62%;height:46%;overflow:hidden;border:1px solid rgba(232,200,114,.35);z-index:1}
+.hero-photo img{width:100%;height:100%;object-fit:cover;opacity:.88}
+.hero-visual .note{z-index:4}
+.tick{background:#0E1528}
+.note{border:1px solid rgba(232,200,114,.4)}
+.mg-gal{border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true" id="stars"></div>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="pop.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  const stars = $('#stars');
+  for (let i = 0; i < 48; i++) {
+    const s = document.createElement('i');
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (Math.random() * 100) + '%';
+    s.style.opacity = String(.25 + Math.random() * .6);
+    stars.appendChild(s);
+  }
+  POP.render({page:'2', name:'エトワール',
+    visual:`<div class="hero-photo"><img src="${DS.PHOTO.live1}" alt=""></div>
+      <div class="constellation" aria-label="星をつなぐ">
+        <svg viewBox="0 0 400 320">
+          <line x1="36" y1="48" x2="118" y2="28"/><line x1="118" y1="28" x2="210" y2="62"/>
+          <line x1="210" y1="62" x2="292" y2="34"/><line x1="118" y1="28" x2="78" y2="118"/>
+          <line x1="78" y1="118" x2="168" y2="148"/><line x1="36" y1="48" x2="28" y2="168"/>
+          <circle class="star" cx="36" cy="48" r="7"/><circle class="star" cx="118" cy="28" r="8"/>
+          <circle class="star" cx="210" cy="62" r="6"/><circle class="star" cx="292" cy="34" r="6"/>
+          <circle class="star" cx="78" cy="118" r="7"/><circle class="star" cx="168" cy="148" r="6"/>
+          <circle class="star" cx="28" cy="168" r="5"/>
+        </svg>
+      </div>
+      <div class="stats"><div><b>4</b><small>PLAYERS</small></div><div><b>LIVE</b><small>AKASAKA</small></div><div><b>12.12</b><small>SAT</small></div></div>
+      <p class="note"><b>スタッフより</b>赤坂で、待ってます。（仮）</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+  $$('.constellation .star').forEach(st => st.addEventListener('click', () => {
+    st.classList.toggle('on');
+    DS.tone(660 + Math.random() * 220, 'sine', .4, .08);
+  }));
+  const NOTES = [['#next','ひとりでも、入れます。','2deg',''],['#members','4人で鳴らします。','-2deg','alt'],['#schedule','次の夜は、12.12。','3deg','']];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (!head) return;
+    const n = document.createElement('p'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>

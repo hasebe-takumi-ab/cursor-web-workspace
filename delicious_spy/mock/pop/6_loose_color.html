@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | POPトンマナ案6「ルーズリーフ配色」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pop-base.css">
+<link rel="stylesheet" href="pop-skin.css">
+<style>
+/* =====================================================
+   案6「ルーズリーフ配色」LOOSE-LEAF COLOR
+   4eと同じ色だけを使う。ノート・赤ペン・平成の要素は使わない。
+   色：黒 #0E0E0F ／ 蛍光イエロー #E8FF00 ／ 赤 #FF4B4B ／ 青 #5C86FF ／ 生成り #F4F2EC
+   書体：Zen Kaku Gothic New 900 ／ Outfit
+   ===================================================== */
+:root{
+  --bg:#0E0E0F;--fg:#F4F2EC;--sub:#D2D0C8;--mut:#8F8E88;--line:rgba(244,242,236,.15);
+  --c1:#E8FF00;--c2:#FF4B4B;--c3:#5C86FF;--on1:#0E0E0F;--on2:#fff;
+  --panel:#121213;--panel2:#171718;--glass:rgba(14,14,15,.82);--hdr:rgba(14,14,15,.88);
+  --glow1:rgba(92,134,255,.12);--glow2:rgba(255,75,75,.06);
+  --hero-l1:rgba(92,134,255,.16);--hero-l2:rgba(255,75,75,.1);
+  --ph-filter:contrast(1.04) saturate(1.05);--ph-hover:saturate(1.15);
+  --radius:0px;--bw:1px;
+  --f-d:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-j:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-h:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{font-weight:500}
+.bars{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:70;display:flex;flex-direction:column}
+.bars i{flex:1}
+.bars i:nth-child(1){background:var(--c1)}
+.bars i:nth-child(2){background:var(--c2)}
+.bars i:nth-child(3){background:var(--c3)}
+header.site{padding-left:28px}
+.drawer{padding-left:30px}
+.ppn{left:18px}
+.title{font-weight:900;letter-spacing:-.03em}
+.lead{font-weight:900}
+.sec-head h2,.about-text h2{font-weight:900}
+.about-text h2 .h-b{color:var(--c1)}
+.hero-visual{min-height:520px}
+.hero-photo{position:absolute;inset:2% 0 28% 2%;overflow:hidden;border:1px solid var(--line);z-index:1}
+.hero-photo img{width:100%;height:100%;object-fit:cover}
+.hero-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--c1) 0 34%,var(--c2) 34% 67%,var(--c3) 67%)}
+.hero-visual .note{z-index:5;bottom:32%}
+.stats{z-index:5;bottom:2%}
+@media(max-width:980px){.hero-visual{min-height:360px}.hero-photo{inset:0 0 30% 0}}
+.tick{background:#121213}
+.tick span:nth-child(3n+1){color:var(--c1)}
+.tick span:nth-child(3n+2){color:var(--c2)}
+.note{background:var(--c1);color:var(--on1)}
+.note.alt{background:var(--c2);color:#fff}
+.nl-date,.ldate{color:var(--c1)}
+.mg-part{background:var(--c1);color:var(--on1)}
+.mg:nth-child(2) .mg-part,.mg:nth-child(4) .mg-part{background:var(--c3);color:#fff}
+#next{background:#121213}
+.rv-t.on{border-color:var(--c1);box-shadow:inset 0 0 0 1px var(--c1)}
+.rv-t.on b{color:var(--c1)}
+footer .logo b{color:var(--c1)}
+</style>
+</head>
+<body>
+<div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="pop.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  POP.render({page:'6', name:'ルーズリーフ配色',
+    visual:`<div class="hero-photo"><img src="${DS.PHOTO.live1}" alt=""></div>
+      <div class="stats"><div><b>100%</b><small>生演奏</small></div><div><b>4</b><small>PLAYERS</small></div><div><b>12.12</b><small>NEXT LIVE</small></div></div>
+      <p class="note"><b>スタッフより</b>音源よりライブのほうが近い。（仮）</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+  const NOTES = [['#next','ひとり参戦、多いです。','0deg',''],['#members','ひとり3枚。めくって見てね。','0deg','alt'],['#schedule','迷ったら、まず12.12へ。','0deg','']];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (!head) return;
+    const n = document.createElement('p'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>

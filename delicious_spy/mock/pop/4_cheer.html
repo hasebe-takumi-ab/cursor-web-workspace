@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | POPトンマナ案4「応援ソング」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Outfit:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pop-base.css">
+<link rel="stylesheet" href="pop-skin.css">
+<style>
+/* =====================================================
+   案4「応援ソング」CHEER POP
+   思い出してもらえる、常に誰かを応援できる人になりたい。
+   太陽みたいな黄色と、空の青。味方でいるバンドの顔。
+   色：生成り #FFF8EE ／ 紺 #1E2A3A ／ 太陽 #FFB703 ／ 青緑 #2A9D8F ／ コーラル #E76F51
+   書体：M PLUS Rounded 1c ／ Outfit ／ Zen Kaku Gothic New
+   ===================================================== */
+:root{
+  --bg:#FFF8EE;--fg:#1E2A3A;--sub:#4A5564;--mut:#7A8492;--line:rgba(30,42,58,.12);
+  --c1:#FFB703;--c2:#2A9D8F;--c3:#E76F51;--on1:#1E2A3A;--on2:#fff;
+  --panel:#FFFDF8;--panel2:#FFF1D6;--glass:rgba(255,253,248,.9);--hdr:rgba(255,248,238,.92);
+  --glow1:rgba(255,183,3,.28);--glow2:rgba(42,157,143,.12);
+  --hero-l1:rgba(255,183,3,.2);--hero-l2:rgba(42,157,143,.1);
+  --ph-filter:saturate(1.08) contrast(1.03);--ph-hover:none;
+  --radius:16px;--bw:2px;
+  --f-d:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif;
+  --f-j:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif;
+  --f-h:'M PLUS Rounded 1c',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{font-weight:500}
+.ribbon{position:fixed;left:0;right:0;top:62px;height:10px;z-index:50;background:repeating-linear-gradient(90deg,var(--c1) 0 28px,var(--c2) 28px 56px,var(--c3) 56px 84px)}
+.title{font-weight:800}
+.lead{font-weight:800}
+.sec-head h2,.about-text h2{font-weight:800}
+.hero{padding-top:108px}
+.hero-photo{position:absolute;inset:6% 0 18% 6%;border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 0 rgba(30,42,58,.08)}
+.hero-photo img{width:100%;height:100%;object-fit:cover}
+.cheer{position:absolute;left:8%;bottom:4%;display:flex;gap:8px;flex-wrap:wrap}
+.cheer button{border:0;border-radius:99px;padding:8px 14px;background:var(--c1);color:var(--on1);font-weight:800;cursor:pointer}
+.cheer button:nth-child(2){background:var(--c2);color:#fff}
+.cheer button:nth-child(3){background:var(--c3);color:#fff}
+.burst{position:fixed;pointer-events:none;z-index:90;font-weight:800;color:var(--c3);animation:up 1s ease forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.tick{background:#FFE8A3}
+.note{box-shadow:0 6px 0 rgba(30,42,58,.08)}
+.nl-go,nav.pc a.cta,.rv-btn.primary,.stk-b{background:var(--c2);color:#fff}
+.nl-tag{background:var(--c2);color:#fff}
+.nl-date,.ldate{color:var(--c2)}
+.about-text h2 .h-b{color:var(--c2)}
+</style>
+</head>
+<body>
+<div class="ribbon" aria-hidden="true"></div>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="pop.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  POP.render({page:'4', name:'応援ソング',
+    visual:`<div class="hero-photo"><img src="${DS.PHOTO.live2}" alt=""></div>
+      <div class="cheer">
+        <button type="button">いってらっしゃい</button>
+        <button type="button">おかえり</button>
+        <button type="button">だいじょうぶ</button>
+      </div>
+      <p class="note alt"><b>スタッフより</b>12.12、赤坂で。（仮）</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live2}")`);
+  $$('.cheer button').forEach(b => b.addEventListener('click', e => {
+    const s = document.createElement('span');
+    s.className = 'burst'; s.textContent = b.textContent;
+    s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+    DS.melody([523, 659, 784], 'sine', .08, .16, .08);
+  }));
+  const NOTES = [['#next','ひとり参戦、多いです。','2deg',''],['#members','4人で鳴らします。','-3deg','alt'],['#schedule','次は、12.12に会おう。','3deg','']];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (!head) return;
+    const n = document.createElement('p'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>

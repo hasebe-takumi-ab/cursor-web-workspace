@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELICIOUS×SPY | POPトンマナ案1「日常メロディ」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pop-base.css">
+<link rel="stylesheet" href="pop-skin.css">
+<style>
+/* =====================================================
+   案1「日常メロディ」EVERYDAY MELODY
+   聞いたことある、覚えやすい、親しみやすい。
+   帰り道に口ずさむ歌のような、あたたかい紙と丸い文字。
+   色：紙 #F6F1E7 ／ 墨 #2C261F ／ コーラル #E85D4C ／ バター #F2C14E ／ 空色 #5BA4C9
+   書体：Zen Maru Gothic ／ Outfit ／ Zen Kaku Gothic New
+   ===================================================== */
+:root{
+  --bg:#F6F1E7;--fg:#2C261F;--sub:#5C5348;--mut:#8A7F72;--line:rgba(44,38,31,.12);
+  --c1:#E85D4C;--c2:#5BA4C9;--c3:#F2C14E;--on1:#fff;--on2:#fff;
+  --panel:#FFF9F0;--panel2:#F3E8D6;--glass:rgba(255,249,240,.88);--hdr:rgba(246,241,231,.9);
+  --glow1:rgba(242,193,78,.28);--glow2:rgba(232,93,76,.1);
+  --hero-l1:rgba(242,193,78,.22);--hero-l2:rgba(232,93,76,.12);
+  --ph-filter:saturate(1.05) contrast(1.02);--ph-hover:none;
+  --radius:18px;--bw:1.5px;
+  --f-d:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;
+  --f-j:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;
+  --f-h:'Zen Maru Gothic',sans-serif;
+  --f-b:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;
+}
+body{font-weight:500}
+.melody{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.18}
+.melody path{fill:none;stroke:var(--c1);stroke-width:2}
+.melody circle{fill:var(--c2)}
+.note{box-shadow:0 8px 0 rgba(44,38,31,.08)}
+.title{font-weight:700}
+.lead{font-weight:700}
+.sec-head h2,.about-text h2{font-weight:700}
+.nl{box-shadow:0 12px 0 rgba(44,38,31,.06)}
+.hero-photo{position:absolute;inset:8% 0 12% 8%;border-radius:28px;overflow:hidden;box-shadow:0 18px 0 rgba(44,38,31,.08)}
+.hero-photo img{width:100%;height:100%;object-fit:cover}
+.staff{position:absolute;left:0;right:10%;bottom:8%;height:54px;display:flex;align-items:flex-end;gap:10px;padding:0 8px}
+.staff button{width:42px;height:42px;border:0;border-radius:50%;background:var(--c3);color:var(--fg);font-size:1.1rem;cursor:pointer;box-shadow:0 4px 0 rgba(44,38,31,.12)}
+.staff button:nth-child(2){background:var(--c1);color:#fff;margin-bottom:10px}
+.staff button:nth-child(3){background:var(--c2);color:#fff;margin-bottom:18px}
+.staff button:nth-child(4){background:#fff;margin-bottom:8px}
+.staff button:nth-child(5){background:var(--c3);margin-bottom:22px}
+.tick{background:#fff8ee}
+.mg-part{border-radius:99px}
+.btn,.rv-btn,.nl-go,nav.pc a.cta{border-radius:99px}
+</style>
+</head>
+<body>
+<svg class="melody" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 180 C 180 120, 280 260, 460 200 S 760 80, 980 170 S 1200 240, 1200 240"/>
+  <circle cx="180" cy="148" r="6"/><circle cx="460" cy="200" r="6"/><circle cx="760" cy="118" r="6"/><circle cx="980" cy="170" r="6"/>
+</svg>
+<div id="app"></div>
+<script src="../direction/common.js"></script>
+<script src="pop.js"></script>
+<script>
+(function(){
+  const {$, $$} = DS;
+  POP.render({page:'1', name:'日常メロディ',
+    visual:`<div class="hero-photo"><img src="${DS.PHOTO.live1}" alt=""></div>
+      <div class="staff" aria-label="メロディーを鳴らす">
+        <button type="button" data-n="523">♪</button><button type="button" data-n="587">♪</button>
+        <button type="button" data-n="659">♪</button><button type="button" data-n="698">♪</button>
+        <button type="button" data-n="784">♪</button>
+      </div>
+      <p class="note"><b>スタッフより</b>音源よりライブのほうが近い。（仮）</p>`});
+  document.documentElement.style.setProperty('--hero-img', `url("${DS.PHOTO.live1}")`);
+  $$('.staff button').forEach(b => b.addEventListener('click', () => DS.tone(+b.dataset.n, 'sine', .35, .12)));
+  const NOTES = [['#next','ひとり参戦、多いです。','2deg',''],['#members','ステージの顔と、いつもの顔。','-3deg','alt'],['#schedule','迷ったら、まず12.12へ。','3deg','']];
+  NOTES.forEach(([sec, txt, r, cls]) => {
+    const head = $(sec + ' .sec-head');
+    if (!head) return;
+    const n = document.createElement('p'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = txt; n.style.setProperty('--r', r); head.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>
