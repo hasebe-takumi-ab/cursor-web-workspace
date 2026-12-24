@@ -9,7 +9,9 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f4f4f6;color:#17181c;line-height:1.7;padding:36px 16px 80px}
 .w{max-width:1100px;margin:0 auto}
 h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.3}
-.lead{margin:10px 0 20px;color:#555}
+.lead{margin:10px 0 16px;color:#555}
+.latest{margin:0 0 20px}
+.latest a{display:inline-block;font-weight:700;background:#17181c;color:#fff;text-decoration:none;border-radius:99px;padding:10px 18px}
 code{background:#e8e8ec;border-radius:4px;padding:0 4px;font-size:.9em}
 
 /* タブ */
@@ -74,6 +76,7 @@ code{background:#e8e8ec;border-radius:4px;padding:0 4px;font-size:.9em}
 <div class="w">
   <h1>DELICIOUS×SPY HP刷新<br>モック一覧</h1>
   <p class="lead">これまでに作ったモックをここにまとめました。サムネイルか「ここで見る」を押すと、このページ内で開きます。開いた画面の上のバーで、ほかのモックへの切り替え・前後への移動（<b>← →</b> キー）・PC／スマホ幅の切り替えができます。</p>
+  <p class="latest"><a href="../renewal5/index.html">最新：案5リニューアル TOP を開く →</a></p>
 
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="secs"></div>
@@ -102,7 +105,26 @@ code{background:#e8e8ec;border-radius:4px;padding:0 4px;font-size:.9em}
   /* ---------- モック一覧（ここに足せば一覧とビューアの両方に出ます） ---------- */
   const GROUPS = [
     {
-      id: 'pop', label: '新しい雰囲気 6案', sub: '最新', tag: '最新',
+      id: 'renewal5', label: '案5で現行サイト', sub: 'リニューアル', tag: '最新',
+      lead: 'いまの delicious-spy.com のページ構成のまま、案5「POWER OF POP」のトンマナで組み直したモックです。TOP / PROFILE / LIVE / DISCOGRAPHY / NEWS / YOUTUBE を行き来できます。',
+      items: [
+        { key: 'TOP', name: 'TOP', en: 'RENEWAL 5', file: '../renewal5/index.html',
+          desc: 'バンド名、ライブ写真、MEMBER、直近ライブ、GROWTH、NEWS、YOUTUBE。',
+          dl: [['見た目', '白・黒・ポップレッド・レモン'], ['中身', '現行サイトの情報を案5の顔で再配置']] },
+        { key: 'PROFILE', name: 'PROFILE', en: 'RENEWAL 5', file: '../renewal5/profile.html',
+          desc: 'バンド紹介と4人のプロフィール。' },
+        { key: 'LIVE', name: 'LIVE', en: 'RENEWAL 5', file: '../renewal5/live.html',
+          desc: '今後のライブとアーカイブ。チケット導線つき。' },
+        { key: 'DISCOGRAPHY', name: 'DISCOGRAPHY', en: 'RENEWAL 5', file: '../renewal5/discography.html',
+          desc: 'シングル／アルバムの切り替え。GROWTHを先頭に。' },
+        { key: 'NEWS', name: 'NEWS', en: 'RENEWAL 5', file: '../renewal5/news.html',
+          desc: '現行サイトのニュースを一覧で見せる。' },
+        { key: 'YOUTUBE', name: 'YOUTUBE', en: 'RENEWAL 5', file: '../renewal5/youtube.html',
+          desc: 'MVと月間ライブダイジェスト。' }
+      ]
+    },
+    {
+      id: 'pop', label: '新しい雰囲気 6案', sub: '前回', tag: '前回',
       lead: '平成から離れて、新しいバンドの雰囲気で組んだ案。コンセプトの言葉はサイトにそのまま載せず、色・書体・写真で出しています。構成・文言・予約機能は同じで、違うのは見た目とヒーローの遊びだけです。6は4eの配色だけを借りた案です。',
       links: [['キーワード相性表・おすすめの組み合わせ', '../pop/index.html']],
       items: [
@@ -279,9 +301,9 @@ code{background:#e8e8ec;border-radius:4px;padding:0 4px;font-size:.9em}
     try { localStorage.setItem('ds-mock-tab', id); } catch (e) {}
     observeVisible();
   }
-  let initTab = 'all';
-  try { initTab = localStorage.getItem('ds-mock-tab') || 'all'; } catch (e) {}
-  if (![TAB_ALL, ...GROUPS].some(g => g.id === initTab)) initTab = 'all';
+  let initTab = 'renewal5';
+  try { initTab = localStorage.getItem('ds-mock-tab') || 'renewal5'; } catch (e) {}
+  if (![TAB_ALL, ...GROUPS].some(g => g.id === initTab)) initTab = 'renewal5';
   setTab(initTab);
 
   /* ---------- ビューア ---------- */
