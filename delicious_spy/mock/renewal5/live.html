@@ -10,10 +10,22 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body data-page="live">
-<section class="page-hero"><div class="wrap"><span class="kicker">OPERATIONS</span><h1>LIVE</h1><p>これからの予定と、これまでのライブ。</p></div></section>
+<svg class="stamp-filter" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="grunge-stamp" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="4" result="noise" seed="2"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+      <feColorMatrix in="displaced" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -11" result="contrast"/>
+      <feMorphology operator="erode" radius="0.5" in="contrast" result="eroded"/>
+      <feGaussianBlur in="eroded" stdDeviation="0.3" result="blurred"/>
+      <feComposite in="SourceGraphic" in2="blurred" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<section class="page-hero"><div class="wrap"><span class="kicker">OPERATIONS</span><h1>LIVE</h1><p>UPCOMING / ARCHIVE</p></div></section>
 <section class="sec" style="padding-top:10px">
   <div class="wrap">
-    <div class="sec-head"><span class="tag">UPCOMING</span><h2>これからのライブ</h2></div>
+    <div class="sec-head"><h2>UPCOMING</h2></div>
     <div class="live-list">
       <article class="live" id="cats">
         <img src="https://delicious-spy.com/wp-content/uploads/2026/12/S__103800842.jpg" alt="猫穴年忘れライブ">
@@ -54,12 +66,12 @@
 </section>
 <section class="sec black">
   <div class="wrap">
-    <div class="sec-head"><span class="tag">ARCHIVE</span><h2>これまでのライブ</h2></div>
+    <div class="sec-head"><h2>ARCHIVE</h2></div>
     <div class="past">
-      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/12/1797075827728.jpg" alt=""><div class="pb"><div class="date">2026.12.12 SAT</div><b>FIFTEEN OVER TEN</b><p>navey floor AKASAKA ／ 満員御礼</p></div></article>
-      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/11/20261115_柏ThumbUp.jpg" alt=""><div class="pb"><div class="date">2026.11.15 SUN</div><b>Synesthesia Canvas Vol.1</b><p>柏ThumbUp</p></div></article>
-      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/10/20261025_リスペクト89-19-scaled.jpg" alt=""><div class="pb"><div class="date">2026.10.25 SUN</div><b>RESPECT 89-19 Vol.1</b><p>navey floor AKASAKA ／ 満員御礼</p></div></article>
-      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/09/20260921.jpeg" alt=""><div class="pb"><div class="date">2026.09.21 MON</div><b>中目黒SPARK JOY大作戦</b><p>中目黒 SPARK JOY</p></div></article>
+      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/12/1797075827728.jpg" alt=""><div class="pb"><div class="date">2026.12.12 SAT</div><b>FIFTEEN OVER TEN</b><p>navey floor AKASAKA</p><span class="stamp">MISSION<br>COMPLETE</span></div><div class="sold">満員御礼</div></article>
+      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/11/20261115_柏ThumbUp.jpg" alt=""><div class="pb"><div class="date">2026.11.15 SUN</div><b>Synesthesia Canvas Vol.1</b><p>柏ThumbUp</p><span class="stamp">MISSION<br>COMPLETE</span></div></article>
+      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/10/20261025_リスペクト89-19-scaled.jpg" alt=""><div class="pb"><div class="date">2026.10.25 SUN</div><b>RESPECT 89-19 Vol.1</b><p>navey floor AKASAKA</p><span class="stamp">MISSION<br>COMPLETE</span></div><div class="sold">満員御礼</div></article>
+      <article><img src="https://delicious-spy.com/wp-content/uploads/2026/09/20260921.jpeg" alt=""><div class="pb"><div class="date">2026.09.21 MON</div><b>中目黒SPARK JOY大作戦</b><p>中目黒 SPARK JOY</p><span class="stamp">MISSION<br>COMPLETE</span></div></article>
     </div>
   </div>
 </section>
