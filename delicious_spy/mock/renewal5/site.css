@@ -173,6 +173,7 @@ footer p{color:#aaa;margin-top:6px;font-size:.86rem}
 .r5n a{color:#fff;padding:4px 8px;border-radius:99px;opacity:.75}
 .r5n a.cur,.r5n a:hover{opacity:1;background:rgba(255,255,255,.18)}
 html.clean .r5n{display:none}
+.paint-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:290}
 
 @media(max-width:900px){
   .hero{padding:86px 0 36px;min-height:0;display:block}
