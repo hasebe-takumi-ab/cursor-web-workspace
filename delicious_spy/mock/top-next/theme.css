@@ -7,7 +7,7 @@
   --f-b:Meiryo,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:78px}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-b);font-weight:400;line-height:1.75;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
@@ -106,15 +106,6 @@ nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
 .news a:hover b,.news a:focus-visible b{text-decoration:underline;text-underline-offset:3px}
 .news .cat{font-family:var(--f-d);font-size:.78rem}
 .news b{font-weight:700}
-.page-hero.news-hero h1{font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.25}
-.news-meta{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 10px;font-family:var(--f-d);font-size:.86rem}
-.news-meta .cat{color:var(--red)}
-.news-article{max-width:42em}
-.news-article p{margin-top:1em}
-.news-article h2{font-family:var(--f-d);font-weight:700;font-size:1.2rem;margin-top:1.6em}
-.news-article ul{margin:0.6em 0 0 1.2em}
-.news-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.news-acts a{text-decoration:none}
 
 .releases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .release{border:2px solid #111;background:#fff;display:block}
