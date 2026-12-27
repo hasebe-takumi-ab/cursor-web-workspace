@@ -69,7 +69,14 @@
       return 'NEWS';
     };
     status('読み込み中');
-    fetch('https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit + '&_fields=date,link,title,categories')
+    const imageFor = post => {
+      const media = post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0];
+      if (!media || media.code) return '';
+      const sizes = media.media_details && media.media_details.sizes;
+      const pick = sizes && (sizes.thumb120 || sizes.thumbnail || sizes.thumb150 || sizes.medium);
+      return (pick && pick.source_url) || media.source_url || '';
+    };
+    fetch('https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit + '&_embed=wp:featuredmedia&_fields=date,link,title,categories,_links,_embedded')
       .then(res => {
         if (!res.ok) throw new Error('news');
         return res.json();
@@ -85,6 +92,20 @@
           a.href = post.link;
           a.target = '_blank';
           a.rel = 'noopener';
+          const src = imageFor(post);
+          if (src) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            a.append(img);
+          } else {
+            const ph = document.createElement('span');
+            ph.className = 'news-thumb';
+            ph.setAttribute('aria-hidden', 'true');
+            a.append(ph);
+          }
+          const body = document.createElement('span');
+          body.className = 'news-body';
           const date = document.createElement('span');
           date.textContent = String(post.date || '').slice(0, 10).replace(/-/g, '.');
           const cat = document.createElement('span');
@@ -92,7 +113,8 @@
           cat.textContent = labelFor(post.categories || []);
           const title = document.createElement('b');
           title.textContent = decode(post.title && post.title.rendered ? post.title.rendered : '');
-          a.append(date, cat, title);
+          body.append(date, cat, title);
+          a.append(body);
           list.append(a);
         });
       })

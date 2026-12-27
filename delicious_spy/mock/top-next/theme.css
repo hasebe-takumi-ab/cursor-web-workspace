@@ -101,7 +101,9 @@ nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
 .more{margin-top:16px}
 
 .news{display:grid;gap:0;border-top:2px solid currentColor}
-.news a,.news div.row{display:grid;grid-template-columns:7.5em 6.5em 1fr;gap:12px;padding:16px 4px;border-bottom:2px solid currentColor;align-items:baseline}
+.news a,.news div.row{display:grid;grid-template-columns:72px 7.5em 6.5em 1fr;gap:12px;padding:12px 4px;border-bottom:2px solid currentColor;align-items:center}
+.news a img,.news .news-thumb{width:72px;height:72px;object-fit:contain;object-position:center;background:#f6f3ef;border:2px solid #111}
+.news .news-body{display:contents}
 .news a:hover,.news a:focus-visible{background:rgba(255,90,31,.08)}
 .news a:hover b,.news a:focus-visible b{text-decoration:underline;text-underline-offset:3px}
 .news .cat{font-family:var(--f-d);font-size:.78rem}
@@ -315,7 +317,9 @@ html.clean .r5n{display:none}
   .cards,.disco,.yt,.past,.profile-grid{grid-template-columns:1fr 1fr}
   .member-sec{padding:40px 0 36px}
   .member-sec .members{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .news a,.news div.row{grid-template-columns:1fr;gap:2px}
+  .news a,.news div.row{grid-template-columns:64px 1fr;gap:10px}
+  .news a img,.news .news-thumb{width:64px;height:64px}
+  .news .news-body{display:grid;gap:2px}
   .pcard h3{font-size:1.2rem}
 }
 @media(max-width:620px){
