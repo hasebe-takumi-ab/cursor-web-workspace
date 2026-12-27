@@ -73,7 +73,7 @@
       const media = post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0];
       if (!media || media.code) return '';
       const sizes = media.media_details && media.media_details.sizes;
-      const pick = sizes && (sizes.thumb120 || sizes.thumbnail || sizes.thumb150 || sizes.medium);
+      const pick = sizes && (sizes.medium || sizes.medium_large);
       return (pick && pick.source_url) || media.source_url || '';
     };
     fetch('https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit + '&_embed=wp:featuredmedia&_fields=date,link,title,categories,_links,_embedded')
