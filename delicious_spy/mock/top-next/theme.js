@@ -38,6 +38,67 @@
   nav.innerHTML = '<span>作業用</span>' + PAGES.map(p => `<a href="${p[1]}" class="${p[0] === page ? 'cur' : ''}">${p[2]}</a>`).join('') + '<a href="../renewal5-orange/index.html">凍結したオレンジ</a><a href="../direction/index.html">一覧</a>';
   document.body.appendChild(nav);
 
+  (function loadNews() {
+    const list = document.querySelector('.news[data-news-limit]');
+    if (!list) return;
+    const limit = Math.max(1, Number(list.dataset.newsLimit) || 3);
+    const status = (text, href) => {
+      const p = document.createElement('p');
+      p.className = 'news-status';
+      p.textContent = text;
+      if (href) {
+        p.append(' ');
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '公式NEWS';
+        p.append(a);
+      }
+      list.replaceChildren(p);
+    };
+    const decode = html => {
+      const box = document.createElement('textarea');
+      box.innerHTML = html;
+      return box.value;
+    };
+    const labelFor = ids => {
+      if (ids.includes(11)) return 'RELEASE';
+      if (ids.includes(12)) return 'LIVE';
+      if (ids.includes(13)) return '御礼';
+      return 'NEWS';
+    };
+    status('読み込み中');
+    fetch('https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit + '&_fields=date,link,title,categories')
+      .then(res => {
+        if (!res.ok) throw new Error('news');
+        return res.json();
+      })
+      .then(posts => {
+        if (!Array.isArray(posts) || !posts.length) {
+          status('ニュースはまだありません');
+          return;
+        }
+        list.replaceChildren();
+        posts.forEach(post => {
+          const a = document.createElement('a');
+          a.href = post.link;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          const date = document.createElement('span');
+          date.textContent = String(post.date || '').slice(0, 10).replace(/-/g, '.');
+          const cat = document.createElement('span');
+          cat.className = 'cat';
+          cat.textContent = labelFor(post.categories || []);
+          const title = document.createElement('b');
+          title.textContent = decode(post.title && post.title.rendered ? post.title.rendered : '');
+          a.append(date, cat, title);
+          list.append(a);
+        });
+      })
+      .catch(() => status('ニュースを読み込めませんでした。', 'https://delicious-spy.com/news/'));
+  })();
+
   const photo = document.querySelector('.hero-photo');
   const sound = document.querySelector('.hero-sound');
   if (photo) {

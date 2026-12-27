@@ -106,6 +106,8 @@ nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
 .news a:hover b,.news a:focus-visible b{text-decoration:underline;text-underline-offset:3px}
 .news .cat{font-family:var(--f-d);font-size:.78rem}
 .news b{font-weight:700}
+.news-status{padding:16px 4px;border-bottom:2px solid currentColor}
+.news-status a{text-decoration:underline;text-underline-offset:3px}
 
 .releases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .release{border:2px solid #111;background:#fff;display:block}
