@@ -232,6 +232,10 @@
       document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('on', b === btn));
       document.querySelectorAll('[data-kind]').forEach(card => {
         card.hidden = kind !== 'all' && card.dataset.kind !== kind;
+        if (card.hidden) return;
+        card.querySelectorAll('img[data-src]').forEach(img => {
+          if (!img.getAttribute('src')) img.src = img.dataset.src;
+        });
       });
     });
   });
