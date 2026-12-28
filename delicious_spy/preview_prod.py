@@ -24,7 +24,7 @@ PAGES = {
     'live.html': ('LIVE', '/preview/live/'),
     'discography.html': ('MUSIC', '/preview/music/'),
     'news.html': ('NEWS', '/preview/news/'),
-    'youtube.html': ('YOUTUBE', '/preview/youtube/'),
+    'movie.html': ('MOVIE', '/preview/movie/'),
     'vo.html': ('池田 華桜', '/preview/vo/'),
     'gt.html': ('富井 龍介', '/preview/gt/'),
     'ba.html': ('HIRO', '/preview/ba/'),

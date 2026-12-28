@@ -6,7 +6,7 @@
     ['live', 'live.html', 'LIVE'],
     ['discography', 'discography.html', 'MUSIC'],
     ['news', 'news.html', 'NEWS'],
-    ['youtube', 'youtube.html', 'YOUTUBE']
+    ['movie', 'movie.html', 'MOVIE']
   ];
   const page = document.body.dataset.page || 'top';
   const current = page === 'news-detail' ? 'news' : page;
