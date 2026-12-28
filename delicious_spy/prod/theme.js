@@ -13,12 +13,12 @@
   const header = document.createElement('header');
   header.className = 'site';
   header.innerHTML = `<a class="logo" href="index.html">DELICIOUS<b>×</b>SPY</a>
-    <nav class="pc">${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === current ? 'cur' : ''}">${p[2]}</a>`).join('')}<a class="cta" href="live.html">LIVEへ</a></nav>
+    <nav class="pc">${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === current ? 'cur' : ''}"${p[0] === current ? ' aria-current="page"' : ''}>${p[2]}</a>`).join('')}</nav>
     <button class="burger" type="button" aria-label="メニュー">☰</button>`;
   const drawer = document.createElement('div');
   drawer.className = 'drawer';
   drawer.id = 'drawer';
-  drawer.innerHTML = PAGES.map(p => `<a href="${p[1]}">${p[2]}</a>`).join('');
+  drawer.innerHTML = PAGES.map(p => `<a href="${p[1]}" class="${p[0] === current ? 'cur' : ''}"${p[0] === current ? ' aria-current="page"' : ''}>${p[2]}</a>`).join('');
   document.body.prepend(drawer);
   document.body.prepend(header);
 

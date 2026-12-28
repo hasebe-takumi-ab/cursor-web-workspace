@@ -24,12 +24,13 @@ header.site{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-cont
 .logo b{color:var(--red)}
 nav.pc{display:flex;align-items:center;gap:4px}
 nav.pc a{font-family:var(--f-d);font-size:.72rem;letter-spacing:.08em;padding:6px 10px;color:#555}
-nav.pc a:hover,nav.pc a.cur{color:#111}
-nav.pc a.cta{background:var(--red);color:#fff;padding:8px 16px}
+nav.pc a:hover{color:#111}
+nav.pc a.cur,nav.pc a.cur:hover{background:var(--red);color:#fff}
 .burger{display:none;width:44px;height:40px;border:2px solid #111;background:#fff;font-size:1.1rem}
 .drawer{position:fixed;inset:62px 0 auto 0;z-index:59;display:none;flex-direction:column;padding:8px 22px 18px;background:#fff;border-bottom:2px solid #111}
 .drawer.open{display:flex}
 .drawer a{font-family:var(--f-d);font-size:1.2rem;padding:10px 0;border-bottom:1px solid #111}
+.drawer a.cur{background:var(--red);color:#fff;padding-left:12px}
 @media(max-width:900px){nav.pc{display:none}.burger{display:block}}
 
 .hero{position:relative;padding:96px 0 48px;z-index:1;background:#fff;overflow:hidden;min-height:100svh;display:flex;align-items:center}
@@ -334,7 +335,7 @@ footer p{color:#aaa;margin-top:6px;font-size:.86rem}
 .logo,.title,.hero-live h2,.hl-date,.hl-go,.hl-tag,
 .sec-head h2,.page-hero h1,.card h3,.member h3,.btn,
 .live h2,.disco h2,.pcard h3,.member-block h2,.lyric-head h2,
-nav.pc a.cta,.drawer a{font-weight:700}
+nav.pc a.cur,.drawer a{font-weight:700}
 
 /* バンド名だけ Impact。Impact はもともと太いので、重ねて太くしない */
 .logo,.title{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;font-weight:400;letter-spacing:.02em}
@@ -411,7 +412,7 @@ nav.pc a.cta,.drawer a{font-weight:700}
 .entry-title,.article-header,.article-header-date{display:none!important}
 .wp-block-html{margin:0}
 nav.pc a{color:#555!important}
-nav.pc a:hover,nav.pc a.cur{color:#111!important}
-nav.pc a.cta,nav.pc a.cta:hover{color:#fff!important}
+nav.pc a:hover{color:#111!important}
+nav.pc a.cur,nav.pc a.cur:hover{color:#fff!important}
 nav.member-others a{color:var(--fg)!important}
 nav.member-others a:hover{color:var(--red)!important}
