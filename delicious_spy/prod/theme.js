@@ -9,8 +9,6 @@
     ['youtube', 'youtube.html', 'YOUTUBE']
   ];
   const page = document.body.dataset.page || 'top';
-  if (/[?&]clean(?:&|$)/.test(location.search)) document.documentElement.classList.add('clean');
-
   const header = document.createElement('header');
   header.className = 'site';
   header.innerHTML = `<a class="logo" href="index.html">DELICIOUS<b>×</b>SPY</a>
@@ -30,13 +28,8 @@
   document.body.prepend(blocks);
 
   const footer = document.createElement('footer');
-  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / ART of SOUND entertainment.JAPAN ／ TOP 作業用（オレンジ版のコピー）</p></div>`;
+  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / ART of SOUND entertainment.JAPAN</p></div>`;
   document.body.appendChild(footer);
-
-  const nav = document.createElement('div');
-  nav.className = 'r5n';
-  nav.innerHTML = '<span>作業用</span>' + PAGES.map(p => `<a href="${p[1]}" class="${p[0] === page ? 'cur' : ''}">${p[2]}</a>`).join('') + '<a href="../renewal5-orange/index.html">凍結したオレンジ</a><a href="../direction/index.html">一覧</a>';
-  document.body.appendChild(nav);
 
   (function loadNews() {
     const list = document.querySelector('.news[data-news-limit]');
@@ -139,9 +132,6 @@
 
   header.querySelector('.burger').addEventListener('click', () => drawer.classList.toggle('open'));
   drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
-  document.addEventListener('keydown', e => {
-    if (e.key === 'h' || e.key === 'H') document.documentElement.classList.toggle('clean');
-  });
 
   (function lyricsModal() {
     const modals = [...document.querySelectorAll('.lyric-modal')];
