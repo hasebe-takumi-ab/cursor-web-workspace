@@ -413,3 +413,5 @@ nav.pc a.cta,.drawer a{font-weight:700}
 nav.pc a{color:#555!important}
 nav.pc a:hover,nav.pc a.cur{color:#111!important}
 nav.pc a.cta,nav.pc a.cta:hover{color:#fff!important}
+nav.member-others a{color:var(--fg)!important}
+nav.member-others a:hover{color:var(--red)!important}
