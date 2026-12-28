@@ -272,6 +272,7 @@ body.ds-wordpress > header.site .logo,
 body.ds-wordpress > footer.ds-footer .logo{height:auto;text-align:left}
 body.ds-wordpress:not(.ds-detail) :is(#content,#content-in,#main,#main > article,#main > article > .entry-content){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;float:none!important;box-shadow:none!important}
 body.ds-wordpress:not(.ds-detail) #sidebar{display:none!important}
+body.ds-wordpress:not(.ds-detail){color:var(--fg)}
 '''
     pages = {}
     for name, (_, url) in PAGES.items():
