@@ -8,10 +8,12 @@
 import html
 import json
 import re
+import ssl
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent / 'prod'
 
@@ -38,6 +40,117 @@ def rewrite(text):
     return LINK.sub(lambda m: PAGES[m.group(1)][1], text)
 
 
+def parse_css(css):
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+
+    def block(i):
+        out = []
+        start = i
+        while i < len(css):
+            c = css[i]
+            if c in '\'"':
+                quote = c
+                i += 1
+                while i < len(css) and css[i] != quote:
+                    i += 2 if css[i] == '\\' else 1
+                i += 1
+                continue
+            if c == '{':
+                selector = css[start:i].strip()
+                if selector.startswith(('@media', '@supports')):
+                    children, i = block(i + 1)
+                    out.append((selector, children))
+                else:
+                    j = i + 1
+                    depth = 1
+                    while j < len(css) and depth:
+                        if css[j] == '{':
+                            depth += 1
+                        elif css[j] == '}':
+                            depth -= 1
+                        j += 1
+                    out.append((selector, css[i + 1:j - 1]))
+                    i = j
+                start = i
+                continue
+            if c == '}':
+                return out, i + 1
+            i += 1
+        return out, i
+
+    return block(0)[0]
+
+
+def split_selectors(selector):
+    out = []
+    depth = 0
+    start = 0
+    for i, c in enumerate(selector):
+        if c in '([':
+            depth += 1
+        elif c in ')]':
+            depth -= 1
+        elif c == ',' and depth == 0:
+            out.append(selector[start:i].strip())
+            start = i + 1
+    out.append(selector[start:].strip())
+    return out
+
+
+def detail_css():
+    """記事本文の既存デザインを保ち、共通ヘッダー・フッターのスタイルだけを使う。"""
+    def scope(selector):
+        if selector == ':root':
+            return ['html:has(body.ds-detail)']
+        if selector in ('a', 'img', 'button'):
+            return [
+                f'body.ds-detail > {root} {selector}'
+                for root in ('header.site', '.drawer', 'footer.ds-footer')
+            ]
+        if selector == '.wrap':
+            return ['body.ds-detail > footer.ds-footer .wrap']
+        if selector == '.logo' or selector.startswith('.logo '):
+            suffix = selector[len('.logo'):]
+            return [
+                'body.ds-detail > header.site .logo' + suffix,
+                'body.ds-detail > footer.ds-footer .logo' + suffix,
+            ]
+        for prefix in ('header.site', '.drawer', '.blocks', '.paint-fx'):
+            if selector.startswith(prefix):
+                return ['body.ds-detail > ' + selector]
+        if selector.startswith('nav.pc'):
+            return ['body.ds-detail > header.site ' + selector]
+        if selector == '.burger':
+            return ['body.ds-detail > header.site .burger']
+        if selector == 'footer' or selector.startswith('footer '):
+            return ['body.ds-detail > footer.ds-footer' + selector[len('footer'):]]
+        return []
+
+    def render(nodes):
+        out = []
+        for selector, body in nodes:
+            if isinstance(body, list):
+                inner = render(body)
+                if inner:
+                    out.append(selector + '{\n' + inner + '\n}')
+            else:
+                selectors = []
+                for part in split_selectors(selector):
+                    selectors.extend(scope(part))
+                if selectors:
+                    out.append(','.join(selectors) + '{' + body + '}')
+        return '\n'.join(out)
+
+    reset = (
+        'body.ds-detail > :is(header.site,.drawer,.blocks,footer.ds-footer),'
+        'body.ds-detail > :is(header.site,.drawer,.blocks,footer.ds-footer) *'
+        '{box-sizing:border-box;margin:0;padding:0}\n'
+    )
+    css = (ROOT / 'theme.css').read_text(encoding='utf-8')
+    extra = (ROOT / 'news-detail.css').read_text(encoding='utf-8')
+    return reset + render(parse_css(css)) + '\n' + extra
+
+
 def wordpress_content(name):
     source = (ROOT / name).read_text(encoding='utf-8')
     body = re.search(r'<body\b([^>]*)>(.*)</body>', source, re.S)
@@ -46,14 +159,174 @@ def wordpress_content(name):
     page = re.search(r'data-page="([^"]+)"', body.group(1))
     page_name = page.group(1) if page else 'top'
     inner = re.sub(r'\s*<script src="theme\.js(?:\?[^"]*)?"></script>\s*', '\n', body.group(2))
+    return (
+        f'<div class="ds-page-content" data-ds-page="{html.escape(page_name)}">\n'
+        + rewrite(inner).strip() + '\n</div>\n'
+    )
+
+
+SHARED_START = r'''
+  const params = new URLSearchParams(location.search);
+  const preview = settings.local || params.get('ds-preview') === '1';
+  const path = location.pathname.replace(/\/?$/, '/');
+  let style = null;
+
+  function applyStyle(kind) {
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'ds-shared-style';
+    }
+    style.textContent = kind === 'detail' ? settings.detailCss : settings.pageCss;
+    document.head.appendChild(style);
+  }
+
+  if (!settings.local && Object.prototype.hasOwnProperty.call(settings.pages, path)) {
+    applyStyle('page');
+  }
+
+  function init() {
+    const body = document.body;
+    const marker = body.querySelector('[data-ds-page]');
+    const isPost = body.classList.contains('single-post');
+    const isDetail = isPost && (settings.final || preview);
+
+    if (!marker && !isDetail) {
+      if (style) style.remove();
+      return;
+    }
+    // 以前の形式で貼り付けた固定ページとの重複を防ぐ。
+    if (body.querySelector('header.site')) return;
+
+    body.classList.add('ds-wordpress');
+    if (isDetail) {
+      body.classList.add('ds-detail');
+      body.dataset.page = 'news-detail';
+    } else {
+      body.dataset.page = marker.dataset.dsPage;
+      // Cocoon の記事用スタイルの影響を受けないよう、本文を外へ移す。
+      const container = marker.closest('#container');
+      if (container && marker.classList.contains('ds-page-content')) {
+        body.appendChild(marker);
+        container.style.setProperty('display', 'none', 'important');
+      }
+    }
+    applyStyle(isDetail ? 'detail' : 'page');
+    body.appendChild(style);
+    window.dsNewsPreview = settings.local ? 'local' : (settings.final ? '' : 'wordpress');
+
+    if (isDetail) {
+      const main = document.getElementById('main');
+      if (main) {
+        const back = document.createElement('p');
+        back.className = 'ds-detail-back';
+        const link = document.createElement('a');
+        link.href = settings.local ? '/news.html' : '/preview/news/';
+        link.textContent = '← NEWS一覧へ戻る';
+        back.appendChild(link);
+        main.prepend(back);
+      }
+      if (!settings.final) {
+        document.querySelectorAll('#related-entries a[href], #pager-post-navi a[href]').forEach(a => {
+          const url = new URL(a.href, location.href);
+          if (url.hostname !== 'delicious-spy.com') return;
+          if (settings.local) {
+            a.href = '/news-detail/?url=' + encodeURIComponent(url.href);
+          } else {
+            url.searchParams.set('ds-preview', '1');
+            a.href = url.href;
+          }
+        });
+      }
+    }
+'''
+
+SHARED_END = r'''
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, {once: true});
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- DELICIOUS×SPY 新デザイン 共通コード 終了 -->
+'''
+
+
+def common_content(final=False, local=False):
     css = (ROOT / 'theme.css').read_text(encoding='utf-8')
     js = (ROOT / 'theme.js').read_text(encoding='utf-8')
+    if not local:
+        js = rewrite(js)
+    common = '''
+body.ds-wordpress #header-container,
+body.ds-wordpress #header,
+body.ds-wordpress #navi,
+body.ds-wordpress #footer,
+body.ds-wordpress .mobile-header-menu-buttons,
+body.ds-wordpress #go-to-top{display:none!important}
+body.ds-wordpress{margin-top:0!important;background:#fff!important}
+body.ds-wordpress #container{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+body.ds-wordpress > header.site .logo,
+body.ds-wordpress > footer.ds-footer .logo{height:auto;text-align:left}
+body.ds-wordpress:not(.ds-detail) :is(#content,#content-in,#main,#main > article,#main > article > .entry-content){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;float:none!important;box-shadow:none!important}
+body.ds-wordpress:not(.ds-detail) #sidebar{display:none!important}
+'''
+    pages = {}
+    for name, (_, url) in PAGES.items():
+        source = (ROOT / name).read_text(encoding='utf-8')
+        match = re.search(r'<body\b[^>]*data-page="([^"]+)"', source)
+        pages[url] = match.group(1) if match else 'top'
+
+    config = {
+        'final': final,
+        'local': local,
+        'pages': pages,
+        'pageCss': css + common,
+        'detailCss': detail_css() + common,
+    }
     return (
-        '<style>\n' + css + '\n</style>\n'
-        + f'<script>document.body.dataset.page={json.dumps(page_name)};</script>\n'
-        + rewrite(inner).strip() + '\n'
-        + '<script>\n' + rewrite(js) + '\n</script>\n'
+        '<!-- DELICIOUS×SPY 新デザイン 共通コード 開始 -->\n<script>\n'
+        + "(function () {\n  'use strict';\n"
+        + '  if (window.dsSharedLoaded) return;\n'
+        + '  window.dsSharedLoaded = true;\n'
+        + '  const settings = ' + json.dumps(config, ensure_ascii=False)
+        .replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029') + ';\n'
+        + SHARED_START + js + '\n' + SHARED_END
     )
+
+
+def fetch_official(url):
+    context = ssl.create_default_context()
+    if not context.get_ca_certs() and Path('/etc/ssl/cert.pem').exists():
+        context.load_verify_locations('/etc/ssl/cert.pem')
+    url = quote(url, safe=":/?#[]@!$&'()*+,;=%")
+    request = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urlopen(request, timeout=20, context=context) as response:
+        final = urlsplit(response.geturl())
+        if final.scheme != 'https' or final.netloc != 'delicious-spy.com':
+            raise ValueError('公式サイト以外のページです')
+        return response.read().decode('utf-8')
+
+
+def local_news_detail(url=None):
+    if not url:
+        posts = json.loads(fetch_official(
+            'https://delicious-spy.com/wp-json/wp/v2/posts?per_page=1&_fields=link'
+        ))
+        if not posts:
+            raise ValueError('ニュースはありません')
+        url = posts[0]['link']
+    parsed = urlsplit(url)
+    if parsed.scheme != 'https' or parsed.netloc != 'delicious-spy.com':
+        raise ValueError('公式サイトのニュースを指定してください')
+    source = fetch_official(url)
+    body = re.search(r'<body\b[^>]*>', source)
+    if not body or not re.search(r'\bsingle-post\b', body.group(0)):
+        raise ValueError('ニュース詳細ページではありません')
+    source = source.replace('</head>', common_content(local=True) + '</head>', 1)
+    return source.replace('</body>', toolbar('common') + '</body>', 1)
 
 
 COPY_JS = r'''
@@ -98,7 +371,7 @@ def toolbar(name):
     '.bar{display:flex;gap:8px;align-items:center;background:#111;color:#fff;padding:8px 10px;border-radius:8px;font:13px/1.4 Meiryo,sans-serif}' +
     'button{cursor:pointer;border:0;border-radius:4px;padding:6px 10px;background:#fff;color:#111;font:inherit}' +
     'a{color:#fff}</style>' +
-    '<div class="bar"><button type="button">WordPress用にコピー</button><a href="/wordpress/">一覧</a></div>';
+    '<div class="bar"><button type="button">''' + ('共通コードをコピー' if name == 'common' else 'WordPress用にコピー') + '''</button><a href="/wordpress/">一覧</a></div>';
   const button = root.querySelector('button');
   button.addEventListener('click', () => copyForWordPress(''' + json.dumps(name) + ''', button));
 })();
@@ -126,7 +399,16 @@ th,td{border-bottom:1px solid #ccc;padding:10px 8px;text-align:left}
 button{cursor:pointer;padding:6px 14px;font:inherit}
 </style></head><body>
 <h1>WordPress 貼り付け用</h1>
-<p>コピーした内容を、固定ページの「カスタムHTML」ブロックに貼り付けてください。CSS と JS も含まれています。</p>
+<h2>1. 全ページ共通コード</h2>
+<p>「Cocoon設定」→「アクセス解析・認証」の「ヘッド用コード」に貼り付けてください。すでにコードがある場合は、消さずに末尾へ追加します。更新するときは、「DELICIOUS×SPY 新デザイン 共通コード 開始」から「終了」までを置き換えてください。</p>
+<p><button type="button" data-name="common">共通コードをコピー</button>　<a href="/news-detail/">ニュース詳細をプレビュー</a></p>
+<details>
+<summary>最終切り替え時に使う共通コード</summary>
+<p>こちらに置き換えると、すべてのニュース詳細ページに常に新しいデザインが表示されます。各ページへのリンクは、引き続き確認用の /preview/ 以下を指します。</p>
+<p><button type="button" data-name="common-final">常時表示用の共通コードをコピー</button></p>
+</details>
+<h2>2. 各固定ページの本文</h2>
+<p>コピーした内容を、固定ページの「カスタムHTML」ブロックに貼り付けてください。デザインと共通のヘッダー・フッターは、上の共通コードから表示されます。</p>
 <table><thead><tr><th>ページ</th><th>WordPress の URL</th><th>確認</th><th>貼り付け用</th></tr></thead>
 <tbody>''' + ''.join(rows) + '''</tbody></table>
 <script>''' + COPY_JS + '''
@@ -160,12 +442,31 @@ class Handler(SimpleHTTPRequestHandler):
             name = path[len(prefix):]
             if name in PAGES:
                 self.send_text(wordpress_content(name), 'text/plain', head=head)
+            elif name == 'common':
+                self.send_text(common_content(), 'text/plain', head=head)
+            elif name == 'common-final':
+                self.send_text(common_content(final=True), 'text/plain', head=head)
             else:
                 self.send_error(404)
+            return
+        if path in ('/news-detail', '/news-detail/'):
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                source = local_news_detail(query.get('url', [None])[0])
+            except (ValueError, OSError) as error:
+                self.send_error(502, 'News preview unavailable')
+                return
+            self.send_text(source, head=head)
             return
         name = 'index.html' if path == '/' else path.lstrip('/')
         if name in PAGES:
             source = (ROOT / name).read_text(encoding='utf-8')
+            source = re.sub(
+                r'(<body\b[^>]*>)',
+                lambda m: m.group(1) + '<script>window.dsNewsPreview="local";</script>',
+                source,
+                count=1,
+            )
             self.send_text(source.replace('</body>', toolbar(name) + '</body>'), head=head)
             return
         if head:

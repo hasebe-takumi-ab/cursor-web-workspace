@@ -9,10 +9,11 @@
     ['youtube', 'youtube.html', 'YOUTUBE']
   ];
   const page = document.body.dataset.page || 'top';
+  const current = page === 'news-detail' ? 'news' : page;
   const header = document.createElement('header');
   header.className = 'site';
   header.innerHTML = `<a class="logo" href="index.html">DELICIOUS<b>×</b>SPY</a>
-    <nav class="pc">${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === page ? 'cur' : ''}">${p[2]}</a>`).join('')}<a class="cta" href="live.html">LIVEへ</a></nav>
+    <nav class="pc">${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === current ? 'cur' : ''}">${p[2]}</a>`).join('')}<a class="cta" href="live.html">LIVEへ</a></nav>
     <button class="burger" type="button" aria-label="メニュー">☰</button>`;
   const drawer = document.createElement('div');
   drawer.className = 'drawer';
@@ -28,6 +29,7 @@
   document.body.prepend(blocks);
 
   const footer = document.createElement('footer');
+  footer.className = 'ds-footer';
   footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / ART of SOUND entertainment.JAPAN</p></div>`;
   document.body.appendChild(footer);
 
@@ -85,6 +87,14 @@
           a.href = post.link;
           a.target = '_blank';
           a.rel = 'noopener';
+          if (window.dsNewsPreview === 'local') {
+            a.href = '/news-detail/?url=' + encodeURIComponent(post.link);
+            a.removeAttribute('target');
+          } else if (window.dsNewsPreview === 'wordpress') {
+            const url = new URL(post.link);
+            url.searchParams.set('ds-preview', '1');
+            a.href = url.href;
+          }
           const src = imageFor(post);
           if (src) {
             const img = document.createElement('img');
