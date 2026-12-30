@@ -18,18 +18,19 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent / 'prod'
 
 # ファイル名: (表示名, WordPress の URL)
+# LIVE / NEWS / ORGANIZATION は旧公開ページとスラッグがぶつからない名前にする。
 PAGES = {
     'index.html': ('TOP', '/preview/'),
     'profile.html': ('ABOUT', '/preview/about/'),
-    'live.html': ('LIVE', '/preview/live/'),
+    'live.html': ('LIVE', '/preview/schedule/'),
     'discography.html': ('MUSIC', '/preview/music/'),
-    'news.html': ('NEWS', '/preview/news/'),
+    'news.html': ('NEWS', '/preview/topics/'),
     'movie.html': ('MOVIE', '/preview/movie/'),
     'vo.html': ('池田 華桜', '/preview/vo/'),
     'gt.html': ('富井 龍介', '/preview/gt/'),
     'ba.html': ('HIRO', '/preview/ba/'),
     'dr.html': ('HiKaRu', '/preview/dr/'),
-    'art-of-sound.html': ('ART of SOUND entertainment.JAPAN', '/preview/art-of-sound-entertainment/'),
+    'art-of-sound.html': ('ART of SOUND entertainment.JAPAN', '/preview/organization/'),
     'kagura-aigeki.html': ('池田華桜アイゲキ卒業のお知らせ', '/preview/kagura-aigeki/'),
     'contact.html': ('お問い合わせ', '/preview/contact/'),
 }
@@ -41,8 +42,30 @@ LINK = re.compile(
 )
 
 
-def rewrite(text):
-    return LINK.sub(lambda m: PAGES[m.group(1)][1], text)
+def page_slug(name):
+    url = PAGES[name][1]
+    if url == '/preview/':
+        return ''
+    return url.strip('/').split('/')[-1]
+
+
+def relative_link(from_name, to_name):
+    slug = page_slug(to_name)
+    if from_name == 'index.html':
+        return './' if not slug else slug + '/'
+    return '../' if not slug else '../' + slug + '/'
+
+
+def rewrite(text, from_name):
+    return LINK.sub(lambda m: relative_link(from_name, m.group(1)), text)
+
+
+def root_url(preview_url):
+    if preview_url == '/preview/':
+        return '/'
+    if preview_url.startswith('/preview/'):
+        return '/' + preview_url[len('/preview/'):]
+    return preview_url
 
 
 def parse_css(css):
@@ -176,7 +199,7 @@ def wordpress_content(name):
             raise ValueError('contact.html: WordPress 用の本文から確認用フォームを外せませんでした')
     return (
         f'<div class="ds-page-content" data-ds-page="{html.escape(page_name)}">\n'
-        + rewrite(inner).strip() + '\n</div>\n'
+        + rewrite(inner, name).strip() + '\n</div>\n'
     )
 
 
@@ -184,7 +207,9 @@ SHARED_START = r'''
   const params = new URLSearchParams(location.search);
   const preview = settings.local || params.get('ds-preview') === '1';
   const path = location.pathname.replace(/\/?$/, '/');
+  const postPath = /^\/\d{4}\/\d{2}\/\d{2}\//.test(path);
   let style = null;
+  let homeIsNew = false;
 
   function applyStyle(kind) {
     if (!style) {
@@ -195,15 +220,64 @@ SHARED_START = r'''
     document.head.appendChild(style);
   }
 
-  if (!settings.local && Object.prototype.hasOwnProperty.call(settings.pages, path)) {
-    applyStyle('page');
+  function hideCocoonChrome() {
+    if (document.getElementById('ds-chrome-hide')) return;
+    const hide = document.createElement('style');
+    hide.id = 'ds-chrome-hide';
+    hide.textContent = 'body:has([data-ds-page]) #header-container,body:has([data-ds-page]) #header,body:has([data-ds-page]) #navi,body:has([data-ds-page]) #footer,body:has([data-ds-page]) .mobile-header-menu-buttons,body:has([data-ds-page]) #go-to-top{display:none!important}';
+    document.head.appendChild(hide);
   }
+
+  hideCocoonChrome();
+
+  if (!settings.local && path !== '/' && Object.prototype.hasOwnProperty.call(settings.pages, path)) {
+    applyStyle('page');
+  } else if (!settings.local && postPath && (preview || settings.final)) {
+    applyStyle('detail');
+  } else if (!settings.local) {
+    const watch = new MutationObserver(() => {
+      if (document.querySelector('[data-ds-page]')) {
+        applyStyle('page');
+        watch.disconnect();
+      }
+    });
+    watch.observe(document.documentElement, {childList: true, subtree: true});
+  }
+
+  function siteRoot() {
+    if (path === '/preview/' || path.indexOf('/preview/') === 0) return '/preview/';
+    if (homeIsNew) return '/';
+    if (postPath || preview) return '/preview/';
+    return '/';
+  }
+
+  function dsHref(file) {
+    const slug = Object.prototype.hasOwnProperty.call(settings.files, file) ? settings.files[file] : '';
+    const root = siteRoot();
+    if (settings.local) return '/' + file;
+    if (postPath || (path.indexOf(root) !== 0 && root === '/preview/')) {
+      return slug ? root + slug + '/' : root;
+    }
+    if (path.indexOf(root) !== 0) return slug ? root + slug + '/' : root;
+    const rest = path.slice(root.length);
+    if (!rest) return slug ? slug + '/' : './';
+    return slug ? '../' + slug + '/' : '../';
+  }
+  window.dsHref = dsHref;
+
+  const homeReady = settings.local
+    ? Promise.resolve()
+    : fetch('/', {credentials: 'same-origin', cache: 'no-store'})
+        .then(res => res.ok ? res.text() : '')
+        .then(html => { homeIsNew = /data-ds-page=["']top["']/.test(html); })
+        .catch(() => {});
 
   function init() {
     const body = document.body;
     const marker = body.querySelector('[data-ds-page]');
     const isPost = body.classList.contains('single-post');
-    const isDetail = isPost && (settings.final || preview);
+    const newsReady = settings.final || preview || homeIsNew;
+    const isDetail = isPost && newsReady;
 
     if (!marker && !isDetail) {
       if (style) style.remove();
@@ -233,7 +307,7 @@ SHARED_START = r'''
     }
     applyStyle(isDetail ? 'detail' : 'page');
     body.appendChild(style);
-    window.dsNewsPreview = settings.local ? 'local' : (settings.final ? '' : 'wordpress');
+    window.dsNewsPreview = settings.local ? 'local' : ((settings.final || homeIsNew) ? '' : 'wordpress');
 
     if (isDetail) {
       const main = document.getElementById('main');
@@ -241,12 +315,12 @@ SHARED_START = r'''
         const back = document.createElement('p');
         back.className = 'ds-detail-back';
         const link = document.createElement('a');
-        link.href = settings.local ? '/news.html' : '/preview/news/';
+        link.href = settings.local ? '/news.html' : dsHref('news.html');
         link.textContent = '← NEWS一覧へ戻る';
         back.appendChild(link);
         main.prepend(back);
       }
-      if (!settings.final) {
+      if (!(settings.final || homeIsNew)) {
         document.querySelectorAll('#related-entries a[href], #pager-post-navi a[href]').forEach(a => {
           const url = new URL(a.href, location.href);
           if (url.hostname !== 'delicious-spy.com') return;
@@ -264,11 +338,18 @@ SHARED_START = r'''
 SHARED_END = r'''
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, {once: true});
-  } else {
-    init();
+  function start() {
+    const run = () => {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, {once: true});
+      } else {
+        init();
+      }
+    };
+    if (!settings.local) homeReady.then(run);
+    else run();
   }
+  start();
 })();
 </script>
 <!-- DELICIOUS×SPY 新デザイン 共通コード 終了 -->
@@ -278,8 +359,6 @@ SHARED_END = r'''
 def common_content(final=False, local=False):
     css = (ROOT / 'theme.css').read_text(encoding='utf-8')
     js = (ROOT / 'theme.js').read_text(encoding='utf-8')
-    if not local:
-        js = rewrite(js)
     common = '''
 body.ds-wordpress #header-container,
 body.ds-wordpress #header,
@@ -296,15 +375,20 @@ body.ds-wordpress:not(.ds-detail) #sidebar{display:none!important}
 body.ds-wordpress:not(.ds-detail){color:var(--fg)}
 '''
     pages = {}
+    files = {}
     for name, (_, url) in PAGES.items():
         source = (ROOT / name).read_text(encoding='utf-8')
         match = re.search(r'<body\b[^>]*data-page="([^"]+)"', source)
-        pages[url] = match.group(1) if match else 'top'
+        page_name = match.group(1) if match else 'top'
+        pages[url] = page_name
+        pages[root_url(url)] = page_name
+        files[name] = page_slug(name)
 
     config = {
         'final': final,
         'local': local,
         'pages': pages,
+        'files': files,
         'pageCss': css + common,
         'detailCss': detail_css() + common,
     }
@@ -426,11 +510,18 @@ button{cursor:pointer;padding:6px 14px;font:inherit}
 <p><button type="button" data-name="common">共通コードをコピー</button>　<a href="/news-detail/">ニュース詳細をプレビュー</a></p>
 <details>
 <summary>最終切り替え時に使う共通コード</summary>
-<p>こちらに置き換えると、すべてのニュース詳細ページに常に新しいデザインが表示されます。各ページへのリンクは、引き続き確認用の /preview/ 以下を指します。</p>
+<p>こちらに置き換えると、すべてのニュース詳細ページに常に新しいデザインが表示されます。通常の共通コードでも、公開トップが新しいデザインになった時点でニュース詳細は自動で切り替わります。リンク先は、いまの URL が <code>/preview/</code> 以下なら確認用ページ、公開後はサイト直下の新しいページです。</p>
 <p><button type="button" data-name="common-final">常時表示用の共通コードをコピー</button></p>
 </details>
 <h2>2. 各固定ページの本文</h2>
-<p>コピーした内容を、固定ページの「カスタムHTML」ブロックに貼り付けてください。デザインと共通のヘッダー・フッターは、上の共通コードから表示されます。</p>
+<p>コピーした内容を、固定ページの「カスタムHTML」ブロックに貼り付けてください。デザインと共通のヘッダー・フッターは、上の共通コードから表示されます。本文中のリンクは相対パスです。確認中は <code>/preview/</code> 以下で動き、1/1 に親ページを外してサイト直下へ移したあとも、同じ本文のまま使えます。</p>
+<p>旧公開ページの <code>/live/</code>、<code>/news/</code>、<code>/art-of-sound-entertainment/</code> はそのまま残します。新しい固定ページのスラッグは、貼り付けの前後で次のとおり変更してください。親ページは 1/1 の切り替えまで <code>preview</code> のままです。</p>
+<ul>
+<li>LIVE（ページ ID 1597）: スラッグを <code>live</code> から <code>schedule</code> へ。URL は <code>/preview/schedule/</code> になります。メニュー表示は LIVE のままです。</li>
+<li>NEWS（ページ ID 1601）: スラッグを <code>news</code> から <code>topics</code> へ。URL は <code>/preview/topics/</code> になります。メニュー表示は NEWS のままです。</li>
+<li>ART of SOUND entertainment.JAPAN（ページ ID 1620）: スラッグを <code>art-of-sound-entertainment</code> から <code>organization</code> へ。URL は <code>/preview/organization/</code> になります。メニュー表示は ORGANIZATION、ページ見出しは正式名称のままです。</li>
+</ul>
+<p>スラッグ変更前の <code>/preview/live/</code>、<code>/preview/news/</code>、<code>/preview/art-of-sound-entertainment/</code> は、変更するまで今までどおり開けます。変更後は新しい URL を使ってください。</p>
 <table><thead><tr><th>ページ</th><th>WordPress の URL</th><th>確認</th><th>貼り付け用</th></tr></thead>
 <tbody>''' + ''.join(rows) + '''</tbody></table>
 <h2>3. お問い合わせページ</h2>

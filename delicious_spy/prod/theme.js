@@ -1,19 +1,20 @@
 (function () {
   'use strict';
+  const hrefFor = file => (typeof dsHref === 'function' ? dsHref(file) : file);
   const PAGES = [
-    ['top', 'index.html', 'TOP'],
-    ['profile', 'profile.html', 'ABOUT'],
-    ['live', 'live.html', 'LIVE'],
-    ['discography', 'discography.html', 'MUSIC'],
-    ['news', 'news.html', 'NEWS'],
-    ['movie', 'movie.html', 'MOVIE'],
-    ['art-of-sound', 'art-of-sound.html', 'ORGANIZATION']
+    ['top', hrefFor('index.html'), 'TOP'],
+    ['profile', hrefFor('profile.html'), 'ABOUT'],
+    ['live', hrefFor('live.html'), 'LIVE'],
+    ['discography', hrefFor('discography.html'), 'MUSIC'],
+    ['news', hrefFor('news.html'), 'NEWS'],
+    ['movie', hrefFor('movie.html'), 'MOVIE'],
+    ['art-of-sound', hrefFor('art-of-sound.html'), 'ORGANIZATION']
   ];
   const page = document.body.dataset.page || 'top';
   const current = page === 'news-detail' ? 'news' : page;
   const header = document.createElement('header');
   header.className = 'site';
-  header.innerHTML = `<a class="logo" href="index.html">DELICIOUS<b>×</b>SPY</a>
+  header.innerHTML = `<a class="logo" href="${hrefFor('index.html')}">DELICIOUS<b>×</b>SPY</a>
     <nav class="pc">${PAGES.map(p => `<a href="${p[1]}" class="${p[0] === current ? 'cur' : ''}"${p[0] === current ? ' aria-current="page"' : ''}>${p[2]}</a>`).join('')}</nav>
     <button class="burger" type="button" aria-label="メニュー">☰</button>`;
   const drawer = document.createElement('div');
@@ -31,7 +32,7 @@
 
   const footer = document.createElement('footer');
   footer.className = 'ds-footer';
-  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / <a href="art-of-sound.html">ART of SOUND entertainment.JAPAN</a></p></div>`;
+  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / <a href="${hrefFor('art-of-sound.html')}">ART of SOUND entertainment.JAPAN</a></p></div>`;
   document.body.appendChild(footer);
 
   (function loadNews() {
