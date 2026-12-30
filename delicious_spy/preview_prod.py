@@ -30,6 +30,7 @@ PAGES = {
     'ba.html': ('HIRO', '/preview/ba/'),
     'dr.html': ('HiKaRu', '/preview/dr/'),
     'art-of-sound.html': ('ART of SOUND entertainment.JAPAN', '/preview/art-of-sound-entertainment/'),
+    'kagura-aigeki.html': ('池田華桜アイゲキ卒業のお知らせ', '/preview/kagura-aigeki/'),
 }
 
 LINK = re.compile(
