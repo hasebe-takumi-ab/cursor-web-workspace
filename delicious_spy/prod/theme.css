@@ -115,6 +115,13 @@ nav.pc a.cur,nav.pc a.cur:hover{background:var(--red);color:#fff}
 .news b{font-weight:700}
 .news-status{padding:16px 4px;border-bottom:2px solid currentColor}
 .news-status a{text-decoration:underline;text-underline-offset:3px}
+.news-pager{margin-top:22px;display:grid;gap:14px;justify-items:start}
+.news-pager[hidden]{display:none}
+.news-pager-pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.news-pager-pages a,.news-pager-pages span.page-num,.news-pager-pages span.current{min-width:40px;height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #111;background:#fff;font-family:var(--f-d);font-size:.9rem}
+.news-pager-pages span.current{background:var(--red);color:#fff}
+.news-pager-pages span.dots{border:0;min-width:auto;padding:0 2px;background:transparent}
+.news-pager-pages a:hover,.news-pager-pages a:focus-visible{background:rgba(255,90,31,.08)}
 
 .releases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .release{border:2px solid #111;background:#fff;display:block}

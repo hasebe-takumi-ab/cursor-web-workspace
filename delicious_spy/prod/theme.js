@@ -38,7 +38,14 @@
   (function loadNews() {
     const list = document.querySelector('.news[data-news-limit]');
     if (!list) return;
-    const limit = Math.max(1, Number(list.dataset.newsLimit) || 3);
+    const paginate = list.hasAttribute('data-news-paginate');
+    const pager = paginate ? document.querySelector('.news-pager') : null;
+    const limit = Math.max(1, Number(list.dataset.newsLimit) || (paginate ? 10 : 3));
+    const hidePager = () => {
+      if (!pager) return;
+      pager.hidden = true;
+      pager.replaceChildren();
+    };
     const status = (text, href) => {
       const p = document.createElement('p');
       p.className = 'news-status';
@@ -53,6 +60,7 @@
         p.append(a);
       }
       list.replaceChildren(p);
+      hidePager();
     };
     const decode = html => {
       const box = document.createElement('textarea');
@@ -65,7 +73,6 @@
       if (ids.includes(13)) return '御礼';
       return 'NEWS';
     };
-    status('読み込み中');
     const imageFor = post => {
       const media = post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0];
       if (!media || media.code) return '';
@@ -73,55 +80,170 @@
       const pick = sizes && (sizes.medium || sizes.medium_large);
       return (pick && pick.source_url) || media.source_url || '';
     };
-    fetch('https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit + '&_embed=wp:featuredmedia&_fields=date,link,title,categories,_links,_embedded')
-      .then(res => {
-        if (!res.ok) throw new Error('news');
-        return res.json();
+    const newsHref = post => {
+      if (window.dsNewsPreview === 'local') {
+        return '/news-detail/?url=' + encodeURIComponent(post.link);
+      }
+      if (window.dsNewsPreview === 'wordpress') {
+        const url = new URL(post.link);
+        url.searchParams.set('ds-preview', '1');
+        return url.href;
+      }
+      return post.link;
+    };
+    const pageHref = page => {
+      const url = new URL(location.href);
+      if (page <= 1) url.searchParams.delete('page');
+      else url.searchParams.set('page', String(page));
+      return url.pathname + url.search + url.hash;
+    };
+    const requestedPage = () => {
+      if (!paginate) return 1;
+      const raw = new URLSearchParams(location.search).get('page');
+      const page = parseInt(raw || '1', 10);
+      return Number.isFinite(page) && page > 0 ? page : 1;
+    };
+    const pageItems = (current, total) => {
+      if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+      const items = [];
+      const push = n => {
+        if (!items.length || items[items.length - 1] !== n) items.push(n);
+      };
+      push(1);
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+      if (start > 2) items.push('dots');
+      for (let n = start; n <= end; n++) push(n);
+      if (end < total - 1) items.push('dots');
+      push(total);
+      return items;
+    };
+    const renderPager = (current, total) => {
+      if (!pager) return;
+      if (!paginate || total <= 1) {
+        hidePager();
+        return;
+      }
+      pager.hidden = false;
+      pager.replaceChildren();
+      if (current < total) {
+        const more = document.createElement('p');
+        more.className = 'more';
+        const nextBtn = document.createElement('a');
+        nextBtn.className = 'btn';
+        nextBtn.href = pageHref(current + 1);
+        nextBtn.textContent = '次のページ';
+        more.append(nextBtn);
+        pager.append(more);
+      }
+      const pages = document.createElement('div');
+      pages.className = 'news-pager-pages';
+      if (current > 1) {
+        const prev = document.createElement('a');
+        prev.href = pageHref(current - 1);
+        prev.rel = 'prev';
+        prev.textContent = '前へ';
+        pages.append(prev);
+      }
+      pageItems(current, total).forEach(item => {
+        if (item === 'dots') {
+          const dots = document.createElement('span');
+          dots.className = 'dots';
+          dots.setAttribute('aria-hidden', 'true');
+          dots.textContent = '…';
+          pages.append(dots);
+          return;
+        }
+        if (item === current) {
+          const cur = document.createElement('span');
+          cur.className = 'current';
+          cur.setAttribute('aria-current', 'page');
+          cur.textContent = String(item);
+          pages.append(cur);
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = pageHref(item);
+        a.textContent = String(item);
+        pages.append(a);
+      });
+      if (current < total) {
+        const next = document.createElement('a');
+        next.href = pageHref(current + 1);
+        next.rel = 'next';
+        next.textContent = '次へ';
+        pages.append(next);
+      }
+      pager.append(pages);
+    };
+    const renderPosts = posts => {
+      list.replaceChildren();
+      posts.forEach(post => {
+        const a = document.createElement('a');
+        a.href = newsHref(post);
+        if (window.dsNewsPreview !== 'local') {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+        const src = imageFor(post);
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          a.append(img);
+        } else {
+          const ph = document.createElement('span');
+          ph.className = 'news-thumb';
+          ph.setAttribute('aria-hidden', 'true');
+          a.append(ph);
+        }
+        const body = document.createElement('span');
+        body.className = 'news-body';
+        const date = document.createElement('span');
+        date.textContent = String(post.date || '').slice(0, 10).replace(/-/g, '.');
+        const cat = document.createElement('span');
+        cat.className = 'cat';
+        cat.textContent = labelFor(post.categories || []);
+        const title = document.createElement('b');
+        title.textContent = decode(post.title && post.title.rendered ? post.title.rendered : '');
+        body.append(date, cat, title);
+        a.append(body);
+        list.append(a);
+      });
+    };
+    const endpoint = page =>
+      'https://delicious-spy.com/wp-json/wp/v2/posts?per_page=' + limit
+      + (paginate ? '&page=' + page : '')
+      + '&_embed=wp:featuredmedia&_fields=date,link,title,categories,_links,_embedded';
+    const readPage = res => {
+      const totalPages = Math.max(1, Number(res.headers.get('X-WP-TotalPages')) || 1);
+      return res.json().then(posts => ({ok: res.ok, status: res.status, posts, totalPages}));
+    };
+    status('読み込み中');
+    const page = requestedPage();
+    fetch(endpoint(page))
+      .then(readPage)
+      .then(result => {
+        if (paginate && !result.ok && result.status === 400) {
+          return fetch(endpoint(1)).then(readPage).then(first => {
+            if (!first.ok) throw new Error('news');
+            status('このページはありません');
+            renderPager(Math.min(page, first.totalPages), first.totalPages);
+            return null;
+          });
+        }
+        if (!result.ok) throw new Error('news');
+        return result;
       })
-      .then(posts => {
+      .then(result => {
+        if (!result) return;
+        const posts = result.posts;
         if (!Array.isArray(posts) || !posts.length) {
           status('ニュースはまだありません');
           return;
         }
-        list.replaceChildren();
-        posts.forEach(post => {
-          const a = document.createElement('a');
-          a.href = post.link;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          if (window.dsNewsPreview === 'local') {
-            a.href = '/news-detail/?url=' + encodeURIComponent(post.link);
-            a.removeAttribute('target');
-          } else if (window.dsNewsPreview === 'wordpress') {
-            const url = new URL(post.link);
-            url.searchParams.set('ds-preview', '1');
-            a.href = url.href;
-          }
-          const src = imageFor(post);
-          if (src) {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = '';
-            a.append(img);
-          } else {
-            const ph = document.createElement('span');
-            ph.className = 'news-thumb';
-            ph.setAttribute('aria-hidden', 'true');
-            a.append(ph);
-          }
-          const body = document.createElement('span');
-          body.className = 'news-body';
-          const date = document.createElement('span');
-          date.textContent = String(post.date || '').slice(0, 10).replace(/-/g, '.');
-          const cat = document.createElement('span');
-          cat.className = 'cat';
-          cat.textContent = labelFor(post.categories || []);
-          const title = document.createElement('b');
-          title.textContent = decode(post.title && post.title.rendered ? post.title.rendered : '');
-          body.append(date, cat, title);
-          a.append(body);
-          list.append(a);
-        });
+        renderPosts(posts);
+        if (paginate) renderPager(page, result.totalPages);
       })
       .catch(() => status('ニュースを読み込めませんでした。', 'https://delicious-spy.com/news/'));
   })();
