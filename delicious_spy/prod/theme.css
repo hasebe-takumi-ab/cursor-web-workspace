@@ -297,6 +297,53 @@ footer p a:hover{color:var(--lemon)}
 .agency-copy p{margin:0 0 .15em}
 .agency-sign{margin-top:28px!important;text-align:right;font-family:var(--f-d)}
 .agency-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
+.contact-page{max-width:760px}
+.contact-lead{text-align:center}
+.contact-lead p{margin:0 0 .15em}
+.contact-form{margin-top:28px;border:2px solid #111;background:#fff;padding:22px 20px 8px}
+.contact-form p{margin:0 0 16px}
+.contact-form label{display:block;font-family:var(--f-d);font-weight:700}
+.contact-form .wpcf7-form-control-wrap{display:block;margin-top:6px}
+.contact-form input[type=text],
+.contact-form input[type=email],
+.contact-form textarea,
+.contact-form .wpcf7-form-control.wpcf7-text,
+.contact-form .wpcf7-form-control.wpcf7-email,
+.contact-form .wpcf7-form-control.wpcf7-textarea{
+  display:block;width:100%!important;max-width:none!important;margin-top:6px;
+  padding:11px 12px!important;border:2px solid #111!important;border-radius:0!important;
+  background:#fff!important;color:var(--fg)!important;font:inherit!important;
+  box-shadow:none!important;outline:none
+}
+.contact-form .wpcf7-form-control-wrap input,
+.contact-form .wpcf7-form-control-wrap textarea{margin-top:0}
+.contact-form textarea,
+.contact-form .wpcf7-textarea{min-height:180px;resize:vertical}
+.contact-form input[type=text]:focus,
+.contact-form input[type=email]:focus,
+.contact-form textarea:focus,
+.contact-form .wpcf7-form-control:focus{border-color:var(--red)!important}
+.contact-form input[type=submit],
+.contact-form .wpcf7-submit{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:auto!important;min-width:8em;margin:0;padding:10px 16px!important;
+  border:2px solid #111!important;border-radius:0!important;
+  background:var(--red)!important;color:#fff!important;
+  font-family:var(--f-d)!important;font-weight:700!important;font-size:1rem!important;
+  line-height:1.4;cursor:pointer;box-shadow:none;appearance:none;-webkit-appearance:none
+}
+.contact-form input[type=submit]:hover,
+.contact-form .wpcf7-submit:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #111}
+.contact-form .wpcf7-not-valid-tip{color:var(--red);font-size:.86rem;font-weight:400;margin-top:6px}
+.contact-form .wpcf7-response-output{
+  margin:8px 0 16px!important;padding:10px 12px!important;
+  border:2px solid #111!important;background:#fff;color:var(--fg)
+}
+.contact-form .wpcf7 form.sent .wpcf7-response-output{border-color:#111!important;background:var(--lemon)}
+.contact-form .wpcf7 form.invalid .wpcf7-response-output,
+.contact-form .wpcf7 form.failed .wpcf7-response-output,
+.contact-form .wpcf7 form.spam .wpcf7-response-output{border-color:var(--red)!important}
+.contact-form .wpcf7-spinner{background-color:#111}
 .notice-visual{max-width:100%;background:#fff}
 .notice-break-sp{display:none}
 @media(max-width:900px){
@@ -305,6 +352,9 @@ footer p a:hover{color:var(--lemon)}
   .agency-acts{justify-content:stretch}
   .agency-acts .btn{width:100%}
   .notice-break-sp{display:inline}
+  .contact-form{padding:16px 14px 4px}
+  .contact-form input[type=submit],
+  .contact-form .wpcf7-submit{width:100%!important}
 }
 
 .paint-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:290}

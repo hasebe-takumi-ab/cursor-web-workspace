@@ -31,7 +31,10 @@ PAGES = {
     'dr.html': ('HiKaRu', '/preview/dr/'),
     'art-of-sound.html': ('ART of SOUND entertainment.JAPAN', '/preview/art-of-sound-entertainment/'),
     'kagura-aigeki.html': ('池田華桜アイゲキ卒業のお知らせ', '/preview/kagura-aigeki/'),
+    'contact.html': ('お問い合わせ', '/preview/contact/'),
 }
+
+CONTACT_SHORTCODE = '[contact-form-7 id="303"]'
 
 LINK = re.compile(
     r'(?<=[\'"])(' + '|'.join(re.escape(name) for name in PAGES) + r')(?=[\'"#?])'
@@ -161,6 +164,16 @@ def wordpress_content(name):
     page = re.search(r'data-page="([^"]+)"', body.group(1))
     page_name = page.group(1) if page else 'top'
     inner = re.sub(r'\s*<script src="theme\.js(?:\?[^"]*)?"></script>\s*', '\n', body.group(2))
+    if name == 'contact.html':
+        inner = re.sub(
+            r'\s*<!-- ローカルプレビュー専用。WordPress には本物の Contact Form 7 を貼る。 -->\s*'
+            r'<form class="contact-preview"[\s\S]*?</form>',
+            '',
+            inner,
+            count=1,
+        )
+        if 'contact-preview' in inner or 'data-ds-contact-form' not in inner:
+            raise ValueError('contact.html: WordPress 用の本文から確認用フォームを外せませんでした')
     return (
         f'<div class="ds-page-content" data-ds-page="{html.escape(page_name)}">\n'
         + rewrite(inner).strip() + '\n</div>\n'
@@ -208,6 +221,12 @@ SHARED_START = r'''
       // Cocoon の記事用スタイルの影響を受けないよう、本文を外へ移す。
       const container = marker.closest('#container');
       if (container && marker.classList.contains('ds-page-content')) {
+        const formSlot = marker.querySelector('[data-ds-contact-form]');
+        if (formSlot) {
+          document.querySelectorAll('.wpcf7').forEach(form => {
+            if (!formSlot.contains(form)) formSlot.appendChild(form);
+          });
+        }
         body.appendChild(marker);
         container.style.setProperty('display', 'none', 'important');
       }
@@ -414,6 +433,15 @@ button{cursor:pointer;padding:6px 14px;font:inherit}
 <p>コピーした内容を、固定ページの「カスタムHTML」ブロックに貼り付けてください。デザインと共通のヘッダー・フッターは、上の共通コードから表示されます。</p>
 <table><thead><tr><th>ページ</th><th>WordPress の URL</th><th>確認</th><th>貼り付け用</th></tr></thead>
 <tbody>''' + ''.join(rows) + '''</tbody></table>
+<h2>3. お問い合わせページ</h2>
+<p>確認用の固定ページを新しく作ります。タイトルは「お問い合わせ」、スラッグは <code>contact</code>、親ページは <code>preview</code> です。URL は <code>/preview/contact/</code> になります。</p>
+<p>カスタムHTMLブロックではショートコードが動かないことがあるため、本文とフォームは分けて貼ります。</p>
+<ol>
+<li>上の一覧から「お問い合わせ」の本文をコピーし、「カスタムHTML」ブロックに貼る。</li>
+<li>その下に「ショートコード」ブロックを追加し、次の Contact Form 7 を貼る。既存フォーム（id 303）のままです。送信先は変わりません。</li>
+</ol>
+<p><code>''' + html.escape(CONTACT_SHORTCODE) + '''</code>　<button type="button" data-name="contact-shortcode">ショートコードをコピー</button></p>
+<p>Contact Form 7 のブロックで、今の問い合わせページと同じフォームを選んでも構いません。ローカルプレビューの入力欄は見た目確認用で、WordPress には貼りません。共通コードを更新すると、フォームが本文の位置へ移り、新しいヘッダー・フッターと枠線で表示されます。</p>
 <script>''' + COPY_JS + '''
 document.querySelectorAll('button[data-name]').forEach(button => {
   button.addEventListener('click', () => copyForWordPress(button.dataset.name, button));
@@ -449,6 +477,8 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_text(common_content(), 'text/plain', head=head)
             elif name == 'common-final':
                 self.send_text(common_content(final=True), 'text/plain', head=head)
+            elif name == 'contact-shortcode':
+                self.send_text(CONTACT_SHORTCODE + '\n', 'text/plain', head=head)
             else:
                 self.send_error(404)
             return
