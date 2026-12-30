@@ -29,6 +29,7 @@ PAGES = {
     'gt.html': ('富井 龍介', '/preview/gt/'),
     'ba.html': ('HIRO', '/preview/ba/'),
     'dr.html': ('HiKaRu', '/preview/dr/'),
+    'art-of-sound.html': ('ART of SOUND entertainment.JAPAN', '/preview/art-of-sound-entertainment/'),
 }
 
 LINK = re.compile(

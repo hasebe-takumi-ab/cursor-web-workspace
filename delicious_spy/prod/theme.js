@@ -30,7 +30,7 @@
 
   const footer = document.createElement('footer');
   footer.className = 'ds-footer';
-  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / ART of SOUND entertainment.JAPAN</p></div>`;
+  footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / <a href="art-of-sound.html">ART of SOUND entertainment.JAPAN</a></p></div>`;
   document.body.appendChild(footer);
 
   (function loadNews() {

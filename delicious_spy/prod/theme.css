@@ -286,6 +286,23 @@ a.pcard:hover .pcard-go{color:var(--red)}
 footer{background:#111;color:#fff;padding:28px 0;position:relative;z-index:1}
 footer .logo b{color:var(--red)}
 footer p{color:#aaa;margin-top:6px;font-size:.86rem}
+footer p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+footer p a:hover{color:var(--lemon)}
+
+.agency-hero h1{font-size:clamp(1.7rem,5.4vw,3.4rem);line-height:1.15}
+.agency-dates{color:var(--mut);font-size:.9rem}
+.agency-page{max-width:760px}
+.agency-visual{margin:0 auto 28px;max-width:420px;border:3px solid #111;background:#111}
+.agency-visual img{width:100%;height:auto;object-fit:contain}
+.agency-copy{text-align:center}
+.agency-copy p{margin:0 0 .15em}
+.agency-sign{margin-top:28px!important;text-align:right;font-family:var(--f-d)}
+.agency-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
+@media(max-width:900px){
+  .agency-visual{max-width:280px}
+  .agency-acts{justify-content:stretch}
+  .agency-acts .btn{width:100%}
+}
 
 .paint-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:290}
 
@@ -417,3 +434,5 @@ nav.pc a:hover{color:#111!important}
 nav.pc a.cur,nav.pc a.cur:hover{color:#fff!important}
 nav.member-others a{color:var(--fg)!important}
 nav.member-others a:hover{color:var(--red)!important}
+footer.ds-footer p a{color:#fff!important}
+footer.ds-footer p a:hover{color:var(--lemon)!important}
