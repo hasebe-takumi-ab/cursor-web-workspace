@@ -126,16 +126,6 @@
       }
       pager.hidden = false;
       pager.replaceChildren();
-      if (current < total) {
-        const more = document.createElement('p');
-        more.className = 'more';
-        const nextBtn = document.createElement('a');
-        nextBtn.className = 'btn';
-        nextBtn.href = pageHref(current + 1);
-        nextBtn.textContent = '次のページ';
-        more.append(nextBtn);
-        pager.append(more);
-      }
       const pages = document.createElement('div');
       pages.className = 'news-pager-pages';
       if (current > 1) {
@@ -167,6 +157,13 @@
         a.textContent = String(item);
         pages.append(a);
       });
+      if (current < total) {
+        const next = document.createElement('a');
+        next.href = pageHref(current + 1);
+        next.rel = 'next';
+        next.textContent = '次へ';
+        pages.append(next);
+      }
       pager.append(pages);
     };
     const renderPosts = posts => {
