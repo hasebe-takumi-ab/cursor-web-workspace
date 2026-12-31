@@ -122,6 +122,8 @@ nav.pc a.cur,nav.pc a.cur:hover{background:var(--red);color:#fff}
 .news-pager-pages span.current{background:var(--red);color:#fff}
 .news-pager-pages span.dots{border:0;min-width:auto;padding:0 2px;background:transparent}
 .news-pager-pages a:hover,.news-pager-pages a:focus-visible{background:rgba(255,90,31,.08)}
+.news-pager a,.news-pager a:hover,.news-pager a:focus-visible,.news-pager .btn,.news-pager .btn:hover{color:#111!important}
+.news-pager-pages span.current{color:#fff!important}
 
 .releases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .release{border:2px solid #111;background:#fff;display:block}

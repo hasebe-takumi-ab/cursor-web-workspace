@@ -93,13 +93,13 @@
     };
     const pageHref = page => {
       const url = new URL(location.href);
-      if (page <= 1) url.searchParams.delete('page');
-      else url.searchParams.set('page', String(page));
+      if (page <= 1) url.searchParams.delete('news-page');
+      else url.searchParams.set('news-page', String(page));
       return url.pathname + url.search + url.hash;
     };
     const requestedPage = () => {
       if (!paginate) return 1;
-      const raw = new URLSearchParams(location.search).get('page');
+      const raw = new URLSearchParams(location.search).get('news-page');
       const page = parseInt(raw || '1', 10);
       return Number.isFinite(page) && page > 0 ? page : 1;
     };
