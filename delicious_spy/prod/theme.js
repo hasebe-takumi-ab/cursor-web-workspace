@@ -167,13 +167,6 @@
         a.textContent = String(item);
         pages.append(a);
       });
-      if (current < total) {
-        const next = document.createElement('a');
-        next.href = pageHref(current + 1);
-        next.rel = 'next';
-        next.textContent = '次へ';
-        pages.append(next);
-      }
       pager.append(pages);
     };
     const renderPosts = posts => {
