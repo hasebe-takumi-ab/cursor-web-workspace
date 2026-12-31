@@ -35,6 +35,78 @@
   footer.innerHTML = `<div class="wrap"><div class="logo">DELICIOUS<b>×</b>SPY</div><p>© DELICIOUS×SPY / <a href="${hrefFor('art-of-sound.html')}">ART of SOUND entertainment.JAPAN</a></p></div>`;
   document.body.appendChild(footer);
 
+  (function loadNextLive() {
+    const card = document.querySelector('[data-next-live]');
+    if (!card) return;
+    const textOf = el => (el && el.textContent ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+    const parseShow = article => {
+      if (!article) return null;
+      const title = textOf(article.querySelector('h2'));
+      const date = textOf(article.querySelector('.date'));
+      if (!title || !date) return null;
+      const line = textOf(article.querySelector('.lb > p'));
+      const parts = line.split('／').map(part => part.trim()).filter(Boolean);
+      const eventName = parts[0] && parts[0].charAt(0) !== '@' ? parts[0] : '';
+      const venuePart = parts.find(part => part.charAt(0) === '@' || part.charAt(0) === '＠') || '';
+      const venue = venuePart ? '@' + venuePart.slice(1).trim() : '';
+      const timeBox = article.querySelector('.meta > div');
+      const timeLabel = textOf(timeBox && timeBox.querySelector('small'));
+      const timeValue = textOf(timeBox && timeBox.querySelector('b'));
+      let time = '';
+      if (/^OPEN\s*\/\s*START$/i.test(timeLabel)) {
+        const times = timeValue.split(/\s*\/\s*/).map(part => part.trim()).filter(Boolean);
+        time = times.length >= 2
+          ? 'OPEN ' + times[0] + ' / START ' + times[1]
+          : ('OPEN / START' + (timeValue ? ' ' + timeValue : '')).trim();
+      } else {
+        time = (timeLabel + (timeValue ? ' ' + timeValue : '')).trim();
+      }
+      return {
+        id: article.id || '',
+        title,
+        date,
+        eventName,
+        venue,
+        time,
+        ticket: Boolean(article.querySelector('.acts a[href]'))
+      };
+    };
+    const fill = show => {
+      const tag = card.querySelector('.hl-tag');
+      const heading = card.querySelector('h2');
+      const date = card.querySelector('.hl-date');
+      const event = card.querySelector('.hl-event');
+      const meta = card.querySelector('.hl-meta');
+      const go = card.querySelector('.hl-go');
+      if (tag) tag.textContent = show.ticket ? 'NEXT LIVE / 予約受付中' : 'NEXT LIVE';
+      if (heading) heading.textContent = show.title;
+      if (date) date.textContent = show.date;
+      if (event) {
+        event.replaceChildren();
+        if (show.eventName) {
+          const name = document.createElement('span');
+          name.className = 'hl-name';
+          name.append(show.eventName, document.createElement('br'));
+          event.append(name);
+        }
+        if (show.venue) event.append(show.venue);
+      }
+      if (meta) meta.textContent = show.time;
+      if (go) {
+        const live = hrefFor('live.html');
+        go.href = show.id ? live + '#' + encodeURIComponent(show.id) : live;
+      }
+    };
+    fetch(hrefFor('live.html'), {cache: 'no-store', credentials: 'same-origin'})
+      .then(res => (res.ok ? res.text() : Promise.reject()))
+      .then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const show = parseShow(doc.querySelector('.live-list article.live'));
+        if (show) fill(show);
+      })
+      .catch(() => {});
+  })();
+
   (function loadNews() {
     const list = document.querySelector('.news[data-news-limit]');
     if (!list) return;
